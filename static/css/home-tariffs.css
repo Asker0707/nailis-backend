@@ -62,19 +62,14 @@
   opacity: 0.78;
 }
 
-.tariff-name {
+/* Название тарифа — только по-русски и крупно (Junior/Middle убраны: русский текст
+   должен быть не менее заметным, чем иностранный) */
+.tariff-title {
   margin: 0.4rem 0 0;
   font-family: "Cormorant Regular", "Lora", serif;
-  font-size: clamp(2.2rem, 3.6vw, 2.9rem);
-  line-height: 1;
-}
-
-.tariff-title {
-  margin: 0;
-  font-family: "Isadora Cyr", "Lora", cursive;
   font-weight: 400;
-  font-size: clamp(1.35rem, 2vw, 1.6rem);
-  line-height: 1.15;
+  font-size: clamp(2rem, 3.2vw, 2.6rem);
+  line-height: 1.05;
   color: inherit;
 }
 

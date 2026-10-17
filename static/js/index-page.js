@@ -426,7 +426,7 @@
   }
 })();
 
-// Окно тарифа: сводка + программа по вкладкам, переключение Junior/Middle,
+// Окно тарифа: сводка + программа по вкладкам, переключение между тарифами,
 // на телефоне — шторка снизу (смахнуть вниз = закрыть).
 (() => {
   const dialog = document.querySelector("[data-tariff-dialog]");
@@ -454,8 +454,8 @@
     if (!(btn instanceof HTMLElement)) return [];
     return [{
       id: tariffCard.dataset.tariffId || "",
-      // короткое русское название для переключателя (Junior/Middle — только подпись в карточке)
-      name: tariffCard.dataset.tariffShort || tariffCard.querySelector(".tariff-name")?.textContent.trim() || "",
+      // короткое название для переключателя в окне
+      name: tariffCard.dataset.tariffShort || tariffCard.querySelector(".tariff-title")?.textContent.trim() || "",
       card: tariffCard,
       btn,
     }];
