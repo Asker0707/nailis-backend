@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>Реклама Nailis.hub, 60 с — слой надписей</title>
+<!--
+  Слой надписей минутного ролика 1080×1920. Окна сцен приходят в window.TL.scenes
+  (их считает build60.py по долям такта музыки); кадр на момент t рисует window.render(t).
+  Факты — только с сайта; отзывы — дословные цитаты из content/testimonials.json.
+-->
+<style>
+  @font-face { font-family: "Cormorant"; src: url("../static/Cormorant-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "Isadora"; src: url("../static/IsadoraCyr.woff2") format("woff2"); }
+  @font-face { font-family: "Lora"; src: url("../static/vendor/fonts/lora-2b455d4ebf.woff2") format("woff2"); unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family: "Lora"; src: url("../static/vendor/fonts/lora-c322598594.woff2") format("woff2"); unicode-range: U+0000-00FF; }
+
+  :root { --ink: #311b14; --cream: #ede6d8; --cream-2: #fbf8f2; --rose: #c9877a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; background: transparent; overflow: hidden; }
+  /* эмодзи в отзывах система подставит сама; явный "Noto Color Emoji" в списке
+     перехватывал цифры (широкие, «4 0 0 0 0») */
+  body { position: relative; font-family: "Lora", serif; color: var(--cream); -webkit-font-smoothing: antialiased; }
+
+  .layer { position: absolute; inset: 0; opacity: 0; }
+  .shade { position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(40,18,12,.38) 0%, rgba(40,18,12,0) 20%, rgba(40,18,12,0) 50%, rgba(40,18,12,.66) 100%); }
+  .brand { position: absolute; top: 104px; left: 0; right: 0; text-align: center; font-size: 40px; letter-spacing: .02em;
+    text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+
+  .bottom { position: absolute; left: 84px; right: 84px; bottom: 210px; }
+  .mask { display: block; overflow: hidden; padding-bottom: .08em; }
+  .mask > span { display: block; }
+  .kicker { font-size: 32px; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,250,244,.92); margin-bottom: 24px; }
+  .headline { font-family: "Cormorant", serif; font-size: 108px; line-height: 1.0; text-shadow: 0 4px 30px rgba(0,0,0,.3); }
+  .accent { font-family: "Isadora", cursive; font-size: 120px; line-height: 1.15; color: #fff3ea; }
+  .sub { margin-top: 26px; font-size: 42px; line-height: 1.35; color: #fff8f2; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+  .script { font-family: "Isadora", cursive; font-size: 124px; line-height: 1.1; text-shadow: 0 4px 30px rgba(0,0,0,.3); }
+
+  /* «Форма. Чистота. Покрытие.» */
+  .word { position: absolute; left: 0; right: 0; top: 46%; text-align: center; font-family: "Cormorant", serif; font-size: 170px;
+    letter-spacing: .02em; color: #fff; text-shadow: 0 6px 40px rgba(0,0,0,.35); }
+  .results-kicker { position: absolute; left: 0; right: 0; bottom: 230px; text-align: center; font-size: 34px; letter-spacing: .14em;
+    text-transform: uppercase; color: rgba(255,250,244,.95); }
+
+  /* карточки тарифов */
+  .card { position: absolute; left: 70px; right: 70px; bottom: 190px; padding: 56px 56px 60px; border-radius: 52px; }
+  .card--light { background: rgba(251,248,242,.97); color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,.28); }
+  .card--rose { background: linear-gradient(150deg, #7d3d2e, #4a2419 70%); color: #fff6ef; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+  .chips { display: flex; gap: 14px; flex-wrap: wrap; }
+  .chip { font-size: 30px; padding: 10px 26px; border-radius: 999px; border: 2px solid currentColor; opacity: .85; }
+  .card h3 { font-family: "Cormorant", serif; font-weight: 400; font-size: 92px; line-height: 1; margin-top: 40px; }
+  .price { font-size: 104px; margin-top: 24px; }
+  .card .note { margin-top: 14px; font-size: 34px; opacity: .8; }
+
+  /* что вы получите */
+  .panel { position: absolute; left: 70px; right: 70px; bottom: 190px; padding: 54px 56px; border-radius: 52px;
+    background: rgba(251,248,242,.95); color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,.25); }
+  .panel h3 { font-family: "Cormorant", serif; font-weight: 400; font-size: 84px; line-height: 1; margin-bottom: 30px; }
+  .panel li { list-style: none; display: flex; align-items: center; gap: 24px; font-size: 42px; line-height: 1.3; padding: 16px 0; }
+  .tick { flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--ink); color: var(--cream); font-size: 30px; }
+
+  /* отзывы — как переписка на сайте */
+  /* привязка к верху: индикатор набора раздвигает ленту вниз, а не толкает показанное вверх */
+  .reviews { position: absolute; left: 60px; right: 60px; top: 560px; }
+  .reviews .kicker { text-align: left; }
+  .bubble { margin-top: 26px; padding: 34px 40px; border-radius: 40px 40px 40px 12px; background: rgba(251,248,242,.97); color: var(--ink);
+    box-shadow: 0 20px 50px rgba(0,0,0,.25); font-size: 40px; line-height: 1.38; }
+  .who { margin-top: 16px; font-size: 28px; color: rgba(49,27,20,.6); }
+  .typing { margin-top: 26px; display: inline-flex; gap: 10px; padding: 26px 34px; border-radius: 34px 34px 34px 10px; background: rgba(251,248,242,.97); }
+  .typing i { width: 16px; height: 16px; border-radius: 50%; background: #8a6a5e; display: block; }
+
+  /* сайт: подписи над и под телефоном (фон и телефон — в видео) */
+  .site-title { position: absolute; top: 96px; left: 0; right: 0; text-align: center; color: var(--ink);
+    font-family: "Cormorant", serif; font-size: 82px; line-height: 1; }
+  .site-title em { font-family: "Isadora", cursive; font-style: normal; font-size: 92px; color: #8b3f2e; }
+  .site-url { position: absolute; bottom: 92px; left: 50%; transform: translateX(-50%); padding: 22px 54px; border-radius: 999px;
+    background: var(--ink); color: var(--cream); font-size: 44px; letter-spacing: .02em; white-space: nowrap; box-shadow: 0 16px 40px rgba(49,27,20,.3); }
+
+  /* финал — светлый, в тон сцене с сайтом */
+  .final { background:
+      radial-gradient(70% 45% at 85% 12%, rgba(232,170,160,.6), rgba(232,170,160,0) 70%),
+      radial-gradient(80% 50% at 10% 92%, rgba(214,160,120,.5), rgba(214,160,120,0) 70%),
+      linear-gradient(180deg, #fbf6ef 0%, #f1e6d8 100%); color: var(--ink); }
+  .arch { position: absolute; left: 50%; top: 230px; width: 620px; height: 800px; transform: translateX(-50%);
+    border-radius: 999px 999px 0 0; overflow: hidden;
+    background: radial-gradient(120% 80% at 50% 0%, rgba(201,135,122,.7), rgba(201,135,122,0) 70%), linear-gradient(180deg, #8a4636 0%, #4a2419 100%);
+    box-shadow: 0 40px 90px rgba(80,40,25,.3); }
+  .arch img { position: absolute; left: 50%; bottom: 0; height: 96%; transform: translateX(-50%); }
+  .final-name { position: absolute; top: 1080px; left: 0; right: 0; text-align: center; }
+  .final-name .script { font-size: 112px; text-shadow: none; color: var(--ink); }
+  .final-name p.sub { margin-top: 6px; font-size: 40px; color: rgba(49,27,20,.75); text-shadow: none; }
+  .cta { position: absolute; left: 100px; right: 100px; top: 1380px; text-align: center; }
+  .cta-btn { display: inline-block; padding: 36px 74px; border-radius: 999px; background: var(--ink); color: var(--cream);
+    font-size: 50px; box-shadow: 0 22px 50px rgba(49,27,20,.3); }
+  .cta-site { margin-top: 46px; font-family: "Cormorant", serif; font-size: 84px; }
+  .cta-tg { margin-top: 6px; font-size: 36px; color: rgba(49,27,20,.65); }
+</style>
+</head>
+<body>
+  <div class="layer" data-scene="hook,results,teach,olesya,base,adv,benefits,reviews"><div class="shade"></div><p class="brand">Nailis.hub</p></div>
+
+  <!-- 1. Крючок -->
+  <div class="layer" data-scene="hook">
+    <div class="bottom">
+      <p class="headline"><span class="mask"><span data-rise="0.15">Маникюр,</span></span><span class="mask"><span data-rise="0.27">за который</span></span><span class="mask"><span data-rise="0.39">не стыдно</span></span></p>
+      <p class="accent"><span class="mask"><span data-rise="0.75">поднять чек</span></span></p>
+    </div>
+  </div>
+
+  <!-- 2. Результаты учениц: по слову на кадр -->
+  <div class="layer" data-scene="results">
+    <p class="results-kicker" data-rise="0.1">Работы учениц базового курса</p>
+  </div>
+  <div class="layer" data-scene="r1" data-fade="0.18"><p class="word" data-pop>Форма</p></div>
+  <div class="layer" data-scene="r2" data-fade="0.18"><p class="word" data-pop>Чистота</p></div>
+  <div class="layer" data-scene="r3" data-fade="0.18"><p class="word" data-pop>Покрытие</p></div>
+
+  <!-- 3. Формат обучения -->
+  <div class="layer" data-scene="teach">
+    <div class="bottom">
+      <p class="kicker" data-rise="0.1">Индивидуальное обучение</p>
+      <p class="headline"><span class="mask"><span data-rise="0.2">Один на один</span></span><span class="mask"><span data-rise="0.32">с мастером</span></span></p>
+      <p class="sub" data-rise="t2">Практика на моделях и&nbsp;поддержка после&nbsp;курса</p>
+    </div>
+  </div>
+
+  <!-- 4. Наставница -->
+  <div class="layer" data-scene="olesya">
+    <div class="bottom">
+      <p class="script"><span class="mask"><span data-rise="0.15">Олеся Дышекова</span></span></p>
+      <p class="sub" data-rise="0.45">мастер и наставник · 5&nbsp;лет практики</p>
+    </div>
+  </div>
+
+  <!-- 5. Сайт в телефоне -->
+  <div class="layer" data-scene="site">
+    <p class="site-title" data-rise="0.3">Всё о курсах — <em>на сайте</em></p>
+    <p class="site-url" data-rise="0.6">olesia-nails.ru</p>
+  </div>
+
+  <!-- 6. Базовый курс -->
+  <div class="layer" data-scene="base">
+    <div class="card card--light" data-rise="0.05" data-dist="160">
+      <div class="chips"><span class="chip">Офлайн</span><span class="chip">3&nbsp;дня</span><span class="chip">Для новичков</span></div>
+      <h3>Базовый курс</h3>
+      <p class="price" data-count="40000" data-count-delay="0.3">40&nbsp;000&nbsp;₽</p>
+      <p class="note">можно оплатить частями</p>
+    </div>
+  </div>
+
+  <!-- 7. Повышение квалификации -->
+  <div class="layer" data-scene="adv">
+    <div class="card card--rose" data-rise="0.05" data-dist="160">
+      <div class="chips"><span class="chip">Офлайн</span><span class="chip">1&nbsp;день</span><span class="chip">Для опытных</span></div>
+      <h3>Повышение квалификации</h3>
+      <p class="price" data-count="15000" data-count-delay="0.3">15&nbsp;000&nbsp;₽</p>
+      <p class="note">разбор вашей техники и только нужные темы</p>
+    </div>
+  </div>
+
+  <!-- 8. Что вы получите -->
+  <div class="layer" data-scene="benefits">
+    <div class="panel" data-rise="0.05" data-dist="140">
+      <h3>Что вы получите</h3>
+      <ul>
+        <li data-rise="0.45"><span class="tick">✓</span>Именной сертификат</li>
+        <li data-rise="0.75"><span class="tick">✓</span>Обратная связь 3&nbsp;месяца</li>
+        <li data-rise="1.05"><span class="tick">✓</span>Портфолио с вашими отработками</li>
+        <li data-rise="1.35"><span class="tick">✓</span>Можно оплатить частями</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 9. Отзывы (дословно) -->
+  <div class="layer" data-scene="reviews">
+    <div class="reviews">
+      <p class="kicker" data-rise="0.1">Отзывы учениц</p>
+      <div class="typing" data-blink="0.35,1.0"><i></i><i></i><i></i></div>
+      <div data-rise="1.0">
+        <div class="bubble">Ты тот мастер, который потратит кучу времени на то чтобы объяснить и разложить все по полочкам. Просто о сложном.<p class="who">Мария, ученица базового курса</p></div>
+      </div>
+      <div class="typing" data-blink="1.9,2.55"><i></i><i></i><i></i></div>
+      <div data-rise="2.55">
+        <div class="bubble">Блииин не могу поверить что это я сделала 😍😍😍😍<p class="who">Алена, ученица базового курса</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. Финал -->
+  <div class="layer final" data-scene="cta" data-fade="0.45">
+    <div class="arch" data-zoom><img src="../static/images/01_24_56-Photoroom.webp" alt="" /></div>
+    <div class="final-name" data-rise="0.35"><p class="script">Олеся Дышекова</p><p class="sub">индивидуальное обучение маникюру</p></div>
+    <div class="cta" data-rise="0.65">
+      <span class="cta-btn" data-pulse>Записаться в Telegram</span>
+      <p class="cta-site">olesia-nails.ru</p>
+      <p class="cta-tg">@Dyshekova_Olesia</p>
+    </div>
+  </div>
+
+<script>
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+  const easeIn = (x) => x * x * x;
+  const nbsp = (n) => Math.round(n).toLocaleString("ru-RU").replace(/\s/g, " ");
+
+  // окно сцены (или объединения сцен): [начало, конец]
+  const windows = (names) => names.split(",").map((n) => (window.TL?.scenes || {})[n.trim()]).filter(Boolean);
+
+  window.render = (t) => {
+    document.querySelectorAll(".layer").forEach((layer) => {
+      const fade = +(layer.dataset.fade || 0.3);
+      const wins = windows(layer.dataset.scene);
+      let vis = 0, tin = 0, win = null;
+      wins.forEach(([a, b]) => {
+        const v = easeOut(clamp((t - a) / fade)) * (1 - easeIn(clamp((t - (b - fade)) / fade)));
+        if (v > vis || (t >= a && t <= b)) { vis = Math.max(vis, v); tin = a; win = [a, b]; }
+      });
+      layer.style.opacity = String(vis);
+      if (!win) return;
+      const local = t - tin;
+      const sceneT2 = (window.TL?.scenes || {}).t2;
+
+      layer.querySelectorAll("[data-rise]").forEach((el) => {
+        const d = el.dataset.rise === "t2" && sceneT2 ? sceneT2[0] - tin + 0.1 : +el.dataset.rise;
+        const p = easeOut(clamp((local - d) / 0.6));
+        if (el.parentElement.classList.contains("mask")) {
+          // строка выезжает из-под маски
+          el.style.transform = `translateY(${(1 - p) * 110}%)`;
+        } else {
+          el.style.transform = `translateY(${(1 - p) * +(el.dataset.dist || 50)}px)`;
+          el.style.opacity = String(p);
+        }
+      });
+      layer.querySelectorAll("[data-pop]").forEach((el) => {
+        const p = easeOut(clamp(local / 0.45));
+        el.style.transform = `scale(${1.18 - 0.18 * p})`;
+        el.style.letterSpacing = `${0.2 - 0.18 * p}em`;
+      });
+      layer.querySelectorAll("[data-count]").forEach((el) => {
+        const p = easeOut(clamp((local - +el.dataset.countDelay) / 1.1));
+        el.textContent = `${nbsp(+el.dataset.count * p)} ₽`;
+      });
+      layer.querySelectorAll("[data-blink]").forEach((el) => {
+        const [a, b] = el.dataset.blink.split(",").map(Number);
+        const on = local >= a && local < b;
+        el.style.display = on ? "inline-flex" : "none";
+        [...el.children].forEach((dot, i) => { dot.style.opacity = String(0.35 + 0.65 * (0.5 + 0.5 * Math.sin((local * 9) - i * 1.1))); });
+      });
+      layer.querySelectorAll("[data-zoom]").forEach((el) => {
+        const p = easeOut(clamp(local / 1.4));
+        el.style.transform = `translateX(-50%) scale(${0.92 + 0.08 * p})`;
+      });
+      layer.querySelectorAll("[data-pulse]").forEach((el) => {
+        const k = local > 1.6 ? 1 + 0.035 * Math.sin((local - 1.6) * Math.PI * 2 / 1.72) : 1;
+        el.style.transform = `scale(${k})`;
+      });
+    });
+  };
+  document.fonts.ready.then(() => { window.ready = true; });
+</script>
+</body>
+</html>

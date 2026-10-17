@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>Рамка телефона для сцены «сайт»</title>
+<!--
+  Два слоя для build60.py: ?layer=bg — светлый фон (непрозрачный), иначе — корпус телефона
+  с прозрачным экраном. Геометрия экрана должна совпадать с SCREEN в build60.py.
+-->
+<style>
+  :root { --x: 220px; --y: 300px; --w: 640px; --h: 1385px; --bezel: 22px; }
+  html, body { margin: 0; width: 1080px; height: 1920px; background: transparent; overflow: hidden; }
+  .bg { position: absolute; inset: 0;
+    background:
+      radial-gradient(70% 45% at 85% 12%, rgba(232, 170, 160, .55), rgba(232,170,160,0) 70%),
+      radial-gradient(80% 50% at 10% 92%, rgba(214, 160, 120, .45), rgba(214,160,120,0) 70%),
+      linear-gradient(180deg, #fbf6ef 0%, #f1e6d8 100%); }
+  .shadow { position: absolute; left: calc(var(--x) - var(--bezel)); top: calc(var(--y) - var(--bezel));
+    width: calc(var(--w) + 2 * var(--bezel)); height: calc(var(--h) + 2 * var(--bezel));
+    border-radius: 74px; box-shadow: 0 60px 120px rgba(80, 40, 25, .35), 0 20px 40px rgba(80, 40, 25, .2); }
+  /* координаты внутри .clip (корпуса), а не страницы. Внешний радиус ≤ рамка·3,4 (74 при 22),
+     иначе прямые углы видео под экраном вылезают за скругление корпуса */
+  .hole { position: absolute; left: var(--bezel); top: var(--bezel); width: var(--w); height: var(--h); border-radius: 54px;
+    box-shadow: 0 0 0 60px #1c110e; }
+  .clip { position: absolute; left: calc(var(--x) - var(--bezel)); top: calc(var(--y) - var(--bezel));
+    width: calc(var(--w) + 2 * var(--bezel)); height: calc(var(--h) + 2 * var(--bezel)); border-radius: 74px; overflow: hidden; }
+  .edge { position: absolute; left: calc(var(--x) - var(--bezel)); top: calc(var(--y) - var(--bezel));
+    width: calc(var(--w) + 2 * var(--bezel)); height: calc(var(--h) + 2 * var(--bezel)); border-radius: 74px;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }
+  .island { position: absolute; left: 50%; top: calc(var(--y) + 22px); width: 190px; height: 52px; transform: translateX(-50%);
+    border-radius: 999px; background: #050302; }
+</style>
+</head>
+<body>
+  <script>
+    const bg = new URLSearchParams(location.search).get("layer") === "bg";
+    document.body.innerHTML = bg
+      ? '<div class="bg"></div><div class="shadow"></div>'
+      : '<div class="clip"><div class="hole"></div></div><div class="edge"></div><div class="island"></div>';
+    window.render = () => {};
+    window.ready = true;
+  </script>
+</body>
+</html>
