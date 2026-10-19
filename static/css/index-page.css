@@ -1207,6 +1207,18 @@ body.page-home .vertical-watermark {
   line-height: 1.5;
 }
 
+.installment-calc-head .installment-calc-provider {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: rgba(49, 27, 20, 0.6);
+}
+
+.faq-answer a:not(.faq-link) {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .installment-calc-controls {
   display: grid;
   gap: 1rem;

@@ -1,6 +1,6 @@
 """Локальный предпросмотр главной без Docker — для записи сцены «сайт» в рекламном ролике.
 
-Рендерит templates/index.html так же, как deploy/landing/build_landing.py (static_site=True),
+Рендерит главную, оферту и политику (templates/index.html, templates/legal/*) так же, как deploy/landing/build_landing.py (static_site=True),
 но без настроек приложения (.env, база не нужны), и раздаёт его вместе со /static.
 
     python3 promo/preview_site.py [порт]      # по умолчанию 8095
@@ -30,11 +30,14 @@ TELEGRAM_URL = "https://t.me/Dyshekova_Olesia"  # как в services/course_acce
 INSTAGRAM_URL = "https://www.instagram.com/nailis.hub/"
 
 
-def render_index() -> bytes:
+PAGES = {"/": "index.html", "/index.html": "index.html", "/offer": "legal/offer.html", "/privacy": "legal/privacy.html"}
+
+
+def render_page(template: str) -> bytes:
     env = Environment(loader=FileSystemLoader(str(ROOT / "templates")), autoescape=select_autoescape(["html"]))
     env.filters["rub"] = lambda v: f"{int(v):,}".replace(",", " ") + " ₽"
     env.filters["course_cover"] = lambda v: v or ""
-    html = env.get_template("index.html").render(
+    html = env.get_template(template).render(
         request=SimpleNamespace(url=SimpleNamespace(path="/")),
         user=None,
         static_site=True,
@@ -56,8 +59,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
     def do_GET(self):  # noqa: N802
-        if self.path.split("?")[0] in ("/", "/index.html"):
-            body = render_index()
+        page = PAGES.get(self.path.split("?")[0].rstrip("/") or "/")
+        if page:
+            body = render_page(page)
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))

@@ -74,7 +74,7 @@
         Индивидуальное <span class="hero-title-nowrap">обучение маникюру</span>
       </h1>
       <p class="hero-lead">
-        Очные занятия один на один. Практика на моделях и поддержка после курса.
+        Очные занятия один на один в&nbsp;Москве. Практика на моделях и поддержка после курса.
       </p>
       {% if user %}
       <div class="hero-actions">
@@ -209,11 +209,11 @@
 
     <div class="tariff-grid" data-tariff-grid>
       <article class="tariff-card tariff-card--dark" data-tariff-card data-tariff-id="junior" data-tariff-short="Базовый">
-        <div class="tariff-chips"><span class="tariff-chip">Офлайн</span><span class="tariff-chip">3&nbsp;дня</span><span class="tariff-chip">Для новичков</span></div>
+        <div class="tariff-chips"><span class="tariff-chip">Москва</span><span class="tariff-chip">3&nbsp;дня</span><span class="tariff-chip">Для новичков</span></div>
         <h3 class="tariff-title">Базовый курс</h3>
         <div class="tariff-price">
           <span class="tariff-price-value" data-tariff-price>{{ "{:,}".format(40000).replace(",", " ") }}&nbsp;₽</span>
-          <a class="tariff-monthly" href="#installment-calc">от&nbsp;{{ "{:,}".format((40000 * 1.086 / 6) | round | int).replace(",", " ") }}&nbsp;₽/мес · оплата частями</a>
+          <a class="tariff-monthly" href="#installment-calc">от&nbsp;{{ "{:,}".format((40000 * 1.086 / 6) | round | int).replace(",", " ") }}&nbsp;₽/мес · рассрочка Т‑Банка</a>
         </div>
         <ul class="tariff-points">
             <li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Именной сертификат</span></li>
@@ -221,7 +221,7 @@
             <li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Стартовое портфолио с вашими отработками</span></li>
         </ul>
         <div class="tariff-actions">
-          <button type="button" class="tariff-btn tariff-btn--main" data-tariff-open data-tariff-badge="Офлайн" data-tariff-duration="3&nbsp;дня" data-tariff-status="Для новичков" data-tariff-title="Базовый курс" data-tariff-cta-text="Добрый день! Хочу записаться на базовый курс. Подскажите ближайшие даты?">Программа курса</button>
+          <button type="button" class="tariff-btn tariff-btn--main" data-tariff-open data-tariff-badge="Москва" data-tariff-duration="3&nbsp;дня" data-tariff-status="Для новичков" data-tariff-title="Базовый курс" data-tariff-cta-text="Добрый день! Хочу записаться на базовый курс. Подскажите ближайшие даты?">Программа курса</button>
           <a class="tariff-link" href="{{ telegram_url }}?text={{ 'Добрый день! Хочу записаться на базовый курс. Подскажите ближайшие даты?'|urlencode }}" target="_blank" rel="noopener noreferrer">Записаться в&nbsp;<span translate="no">Telegram</span></a>
         </div>
         <template data-tariff-detail>
@@ -295,11 +295,11 @@
       </article>
 
       <article class="tariff-card tariff-card--light" data-tariff-card data-tariff-id="middle" data-tariff-short="Повышение">
-        <div class="tariff-chips"><span class="tariff-chip">Офлайн</span><span class="tariff-chip">1&nbsp;день</span><span class="tariff-chip">Для опытных</span></div>
+        <div class="tariff-chips"><span class="tariff-chip">Москва</span><span class="tariff-chip">1&nbsp;день</span><span class="tariff-chip">Для опытных</span></div>
         <h3 class="tariff-title">Повышение квалификации</h3>
         <div class="tariff-price">
           <span class="tariff-price-value" data-tariff-price>{{ "{:,}".format(15000).replace(",", " ") }}&nbsp;₽</span>
-          <a class="tariff-monthly" href="#installment-calc">от&nbsp;{{ "{:,}".format((15000 * 1.086 / 6) | round | int).replace(",", " ") }}&nbsp;₽/мес · оплата частями</a>
+          <a class="tariff-monthly" href="#installment-calc">от&nbsp;{{ "{:,}".format((15000 * 1.086 / 6) | round | int).replace(",", " ") }}&nbsp;₽/мес · рассрочка Т‑Банка</a>
         </div>
         <ul class="tariff-points">
             <li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Только темы, которые вас беспокоят</span></li>
@@ -307,7 +307,7 @@
             <li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Персональный разбор вашей техники</span></li>
         </ul>
         <div class="tariff-actions">
-          <button type="button" class="tariff-btn tariff-btn--main" data-tariff-open data-tariff-badge="Офлайн" data-tariff-duration="1&nbsp;день" data-tariff-status="Для опытных" data-tariff-title="Повышение квалификации" data-tariff-cta-text="Добрый день! Хочу записаться на курс повышения квалификации. Подскажите ближайшие даты?">Программа курса</button>
+          <button type="button" class="tariff-btn tariff-btn--main" data-tariff-open data-tariff-badge="Москва" data-tariff-duration="1&nbsp;день" data-tariff-status="Для опытных" data-tariff-title="Повышение квалификации" data-tariff-cta-text="Добрый день! Хочу записаться на курс повышения квалификации. Подскажите ближайшие даты?">Программа курса</button>
           <a class="tariff-link" href="{{ telegram_url }}?text={{ 'Добрый день! Хочу записаться на курс повышения квалификации. Подскажите ближайшие даты?'|urlencode }}" target="_blank" rel="noopener noreferrer">Записаться в&nbsp;<span translate="no">Telegram</span></a>
         </div>
         <template data-tariff-detail>
@@ -381,6 +381,8 @@
         <span class="kicker">Оплата частями</span>
         <h3 id="installment-calc-title">Калькулятор платежей</h3>
         <p>Выберите курс и срок — посчитаем ежемесячный платёж с учётом надбавки.</p>
+        {# закон «О рекламе», ст. 28: в рекламе рассрочки — кто её предоставляет #}
+        <p class="installment-calc-provider">Рассрочку предоставляет АО «ТБанк». Окончательные условия — при оформлении в банке.</p>
       </div>
 
       <div class="installment-calc-controls">
@@ -934,10 +936,16 @@
           <p>Нет. Есть форматы для новичков с нуля и повышение для тех, кто уже работает. На старте разберём ваш уровень и подберём программу</p>
         </div>
       </details>
+      <details class="faq-item" data-faq="place">
+        <summary>Где проходит обучение?</summary>
+        <div class="faq-answer">
+          <p>В Москве, очно и один на один с мастером. Место и даты занятий согласуем при записи</p>
+        </div>
+      </details>
       <details class="faq-item" data-faq="format">
         <summary>Есть ли рассрочка или возможность оплаты частями?</summary>
         <div class="faq-answer">
-          <p>Да. Можно оплатить частями. Напишите в <span translate="no">Telegram</span> или <span translate="no">Instagram</span>* — подберём удобный вариант</p>
+          <p>Да. Можно оплатить в рассрочку от Т‑Банка на 3, 4 или 6 месяцев — платёж можно посчитать в калькуляторе выше. Напишите в <span translate="no">Telegram</span> или <span translate="no">Instagram</span>* — подберём удобный вариант</p>
         </div>
       </details>
       <details class="faq-item" data-faq="support">
@@ -962,6 +970,7 @@
         <summary>Как записаться?</summary>
         <div class="faq-answer">
           <p>Напишите в <span translate="no">Telegram</span> или <span translate="no">Instagram</span>* — расскажите, какой формат интересен (повышение / базовый)</p>
+          <p>Чтобы закрепить место, вносится бронь 5&nbsp;000&nbsp;₽ — она входит в стоимость курса. Остаток оплачивается в первый день обучения: переводом на счёт ИП, по ссылке банка или наличными. Условия записи, отмены и возврата — в <a href="/offer">оферте</a>.</p>
           <p class="faq-contact-links">
             <a href="{{ telegram_url }}?text={{ 'Добрый день! Хочу записаться на курс'|urlencode }}" class="faq-link" target="_blank" rel="noopener noreferrer" translate="no">Telegram</a>
             <a href="{{ instagram_url }}" class="faq-link" target="_blank" rel="noopener noreferrer"><span translate="no">Instagram</span>*</a>
