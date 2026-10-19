@@ -17,6 +17,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
+# Сборка в контейнере web, если он запущен; иначе — на компьютере (build_host.py, нужен jinja2)
+build_landing() {
+  if docker compose ps --status running --services 2>/dev/null | grep -qx web; then
+    docker compose exec -T web python deploy/landing/build_landing.py "$@"
+  else
+    echo "  (контейнер web не запущен — собираю на компьютере)"
+    python3 deploy/landing/build_host.py "$@"
+  fi
+}
+
 : "${GH_REPO:?Укажите GH_REPO, например git@github.com:USER/nailis-site.git}"
 : "${SITE_URL:?Укажите SITE_URL, например https://USER.github.io/nailis-site}"
 BRANCH="${BRANCH:-gh-pages}"
@@ -39,7 +49,7 @@ else
 fi
 
 echo "→ Сборка для $SITE_URL"
-docker compose exec -T web python deploy/landing/build_landing.py "${args[@]}"
+build_landing "${args[@]}"
 
 echo "→ Публикация в $GH_REPO ($BRANCH)"
 tmp="$(mktemp -d)"
