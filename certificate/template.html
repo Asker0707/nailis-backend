@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>Сертификат Nailis.hub</title>
+<!-- Шаблон именного сертификата. Поля [data-field] заполняет make.mjs; без имени — пустая строка для руки.
+     Цвета и шрифты — как на главной (static/css/base.css, index-page.css, home-tariffs.css). -->
+<link rel="stylesheet" href="../static/vendor/fonts/fonts.css" />
+<style>
+  @font-face { font-family: "Kudry Weird Headline"; src: url("../static/kudry_weird-headline.woff2") format("woff2"); }
+  @font-face { font-family: "Isadora Cyr"; src: url("../static/IsadoraCyr.woff2") format("woff2"); }
+  @font-face { font-family: "Cormorant Regular"; src: url("../static/Cormorant-Regular.woff2") format("woff2"); }
+
+  @page { size: A4; margin: 0; }
+
+  :root {
+    --ink: #311b14;
+    --ink-soft: rgba(49, 27, 20, 0.72);
+    --ink-muted: rgba(49, 27, 20, 0.5);
+    --rule: rgba(49, 27, 20, 0.22);
+    --cream: #ede6d8;
+    --cream-soft: #f5f1ea;
+    --clay: rgba(120, 58, 44, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 210mm; height: 297mm; }
+  body {
+    background: var(--cream-soft);
+    color: var(--ink);
+    font-family: "Poppins", system-ui, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .sheet {
+    width: 210mm; height: 297mm;
+    padding: 12mm;
+    display: flex; flex-direction: column;
+  }
+
+  /* Верх — тёмная карточка, как «Базовый курс» в тарифах */
+  .head {
+    position: relative;
+    border-radius: 7mm;
+    padding: 11mm 13mm 12mm;
+    background:
+      radial-gradient(120% 80% at 100% 0%, var(--clay), rgba(120, 58, 44, 0) 62%),
+      var(--ink);
+    color: var(--cream);
+    overflow: hidden;
+  }
+  .brand { display: flex; align-items: center; gap: 3.4mm; }
+  .brand-mark {
+    width: 10mm; height: 10mm; border-radius: 50%;
+    display: grid; place-items: center;
+    font-family: "Lora", serif; font-size: 5mm; font-weight: 700;
+    color: var(--ink); background: var(--cream);
+  }
+  .brand-name { font-family: "Lora", serif; font-size: 4.6mm; font-weight: 700; letter-spacing: 0.01em; }
+  .head-row { display: flex; justify-content: space-between; align-items: center; }
+  .number { font-size: 3.2mm; color: rgba(237, 230, 216, 0.66); font-variant-numeric: tabular-nums; }
+
+  .title {
+    margin-top: 15mm;
+    font-family: "Kudry Weird Headline", "Lora", serif;
+    font-weight: 400;
+    font-size: 25.5mm;
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    margin-top: 3mm;
+    font-family: "Cormorant Regular", "Lora", serif;
+    font-size: 8mm;
+    line-height: 1.1;
+    color: rgba(237, 230, 216, 0.82);
+  }
+
+  /* Тело — кремовая часть, текст по левому краю, как на главной */
+  .body { flex: 1; display: flex; flex-direction: column; padding: 13mm 13mm 0; }
+  .lead { font-family: "Cormorant Regular", "Lora", serif; font-size: 6.4mm; color: var(--ink-soft); }
+  .name {
+    margin-top: 2mm;
+    min-height: 26mm;
+    display: flex; align-items: flex-end;
+    font-family: "Isadora Cyr", "Lora", cursive;
+    font-size: 21mm;
+    line-height: 1.15;
+    white-space: nowrap;
+    border-bottom: 0.3mm solid var(--rule);
+    padding-bottom: 2mm;
+  }
+  .course {
+    margin-top: 6mm;
+    font-family: "Cormorant Regular", "Lora", serif;
+    font-size: 7.6mm;
+    line-height: 1.22;
+    max-width: 150mm;
+    text-wrap: balance;
+  }
+
+  .facts { margin-top: 9mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; }
+  .fact dt { font-size: 3mm; color: var(--ink-muted); }
+  .fact dd { margin-top: 1.2mm; font-size: 3.7mm; line-height: 1.35; }
+
+  .program { margin-top: 9mm; }
+  .program h2 { font-size: 3mm; font-weight: 400; color: var(--ink-muted); }
+  .program ul {
+    margin-top: 2.4mm; list-style: none;
+    columns: 2; column-gap: 8mm;
+    font-size: 3.5mm; line-height: 1.5;
+  }
+  .program li { break-inside: avoid; padding-left: 4mm; position: relative; margin-bottom: 1mm; }
+  .program li::before {
+    content: ""; position: absolute; left: 0; top: 1.9mm;
+    width: 1.4mm; height: 1.4mm; border-radius: 50%; background: var(--ink);
+  }
+
+  .sign { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 10mm; padding-bottom: 8mm; }
+  .sign-block { min-width: 62mm; }
+  .sign-line { height: 14mm; border-bottom: 0.3mm solid var(--rule); }
+  .sign-label { margin-top: 1.8mm; font-size: 3mm; color: var(--ink-muted); }
+  .sign-who { font-size: 3.7mm; margin-top: 0.6mm; }
+  .date-block .sign-line { display: flex; align-items: flex-end; padding-bottom: 1.6mm; font-size: 3.7mm; }
+
+  .legal {
+    border-top: 0.3mm solid var(--rule);
+    padding: 3.4mm 13mm 0;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10mm;
+    font-size: 2.5mm; line-height: 1.45; color: var(--ink-muted);
+  }
+
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="head">
+    <div class="head-row">
+      <div class="brand"><span class="brand-mark">N</span><span class="brand-name">Nailis.hub</span></div>
+      <span class="number" data-field="number"></span>
+    </div>
+    <h1 class="title">Сертификат</h1>
+    <p class="subtitle">о прохождении курса по маникюру</p>
+  </header>
+
+  <section class="body">
+    <p class="lead">Настоящим подтверждается, что</p>
+    <p class="name" data-field="name"></p>
+    <p class="course" data-field="course"></p>
+
+    <dl class="facts">
+      <div class="fact"><dt>Продолжительность</dt><dd data-field="duration"></dd></div>
+      <div class="fact"><dt>Формат</dt><dd>Очно, индивидуально</dd></div>
+      <div class="fact"><dt>Город</dt><dd>Москва</dd></div>
+    </dl>
+
+    <div class="program" data-field="program-wrap">
+      <h2>В программе</h2>
+      <ul data-field="program"></ul>
+    </div>
+
+    <div class="sign">
+      <div class="sign-block date-block">
+        <div class="sign-line" data-field="date"></div>
+        <p class="sign-label">Дата выдачи</p>
+      </div>
+      <div class="sign-block">
+        <div class="sign-line"></div>
+        <p class="sign-label">Преподаватель</p>
+        <p class="sign-who">Олеся Дышекова</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="legal">
+    <span>ИП Дышекова Олеся Сергеевна<br />ОГРНИП 326774600448737, ИНН 774312879589<br />olesia-nails.ru</span>
+    <span>Сертификат подтверждает прохождение авторского курса и не является документом об образовании или о квалификации.</span>
+  </footer>
+</main>
+</body>
+</html>
