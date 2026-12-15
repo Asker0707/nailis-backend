@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import http.server
+import time
 import sys
 import types
 from pathlib import Path
@@ -42,7 +43,7 @@ def render_page(template: str) -> bytes:
         user=None,
         static_site=True,
         site_url="https://olesia-nails.ru",
-        asset_v="promo",
+        asset_v=str(time.time_ns()),
         dev_live_reload=False,
         csrf_token="",
         hero_clips=list_lenta_clips(),
@@ -72,6 +73,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_error(404)
             return
         super().do_GET()
+
+    def end_headers(self):
+        # предпросмотр для правок: браузер не должен держать старые CSS/JS
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
 
     def log_message(self, *args):
         pass
