@@ -58,28 +58,34 @@
           </span>
         </a>
         {% block navbar_cta %}{% endblock %}
-        {% if user %}
+        {# Меню платформы курсов. В статической сборке (static_site) бэкенда нет — меню только для вошедших не показываем вовсе #}
+        {% if user or not static_site %}
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Меню">
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
           <ul class="navbar-nav ms-auto">
             <li class="nav-item"><a class="nav-link {% if request.url.path == '/' %}is-active{% endif %}" href="/">Главная</a></li>
+            {% if user %}
             <li class="nav-item"><a class="nav-link {% if request.url.path.startswith('/user/dashboard') %}is-active{% endif %}" href="/user/dashboard">Кабинет</a></li>
             <li class="nav-item"><a class="nav-link {% if request.url.path.startswith('/user/profile') %}is-active{% endif %}" href="/user/profile">Профиль</a></li>
-            {# временно скрыто: Курсы / Войти / Регистрация
+            {% endif %}
             <li class="nav-item"><a class="nav-link {% if request.url.path.startswith('/courses') or request.url.path.startswith('/lessons') %}is-active{% endif %}" href="/courses">Курсы</a></li>
-            #}
-            {% if user.is_admin %}
+            {% if user and user.is_admin %}
             <li class="nav-item"><a class="nav-link {% if request.url.path.startswith('/admin/courses') or request.url.path.startswith('/admin/lessons') %}is-active{% endif %}" href="/admin/courses">Админка</a></li>
             <li class="nav-item"><a class="nav-link {% if request.url.path.startswith('/admin/students') %}is-active{% endif %}" href="/admin/students">Ученики</a></li>
             {% endif %}
+            {% if user %}
             <li class="nav-item nav-item-action">
               <form action="/auth/logout" method="post" class="m-0">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token|default('', true) }}" />
                 <button type="submit" class="nav-link nav-logout-btn">Выход</button>
               </form>
             </li>
+            {% else %}
+            <li class="nav-item"><a class="nav-link {% if request.url.path.startswith('/auth/login') %}is-active{% endif %}" href="/auth/login">Войти</a></li>
+            <li class="nav-item"><a class="nav-link {% if request.url.path.startswith('/auth/register') %}is-active{% endif %}" href="/auth/register">Регистрация</a></li>
+            {% endif %}
           </ul>
         </div>
         {% endif %}
@@ -103,7 +109,7 @@
         <span>Олеся Дышекова · обучение маникюру</span>
       </div>
       <div class="footer-links">
-        {# временно скрыто: <a href="/courses">Курсы</a> #}
+        {% if not static_site %}<a href="/courses">Курсы</a>{% endif %}
         <a href="/privacy">Политика ПДн</a>
         <a href="/offer">Оферта</a>
         <a href="{{ telegram_url|default('https://t.me/Dyshekova_Olesia') }}" target="_blank" rel="noopener">Telegram</a>
