@@ -362,18 +362,83 @@
           </section>
         </template>
       </article>
-    </div>
 
-    <div class="tariff-soon">
-      <span class="tariff-soon-badge"><span class="tariff-soon-dot" aria-hidden="true"></span>Скоро</span>
-      <div class="tariff-soon-body">
-        <p class="tariff-soon-title">Онлайн-курс</p>
-        <ul class="tariff-soon-features">
-          <li>Видео-уроки</li>
-          <li>Домашние задания с&nbsp;обратной связью</li>
-          <li>Доступ 24/7</li>
+      {# Онлайн-курс: в карточке — «от» минимальной цены, выбор курса и цены — в окне «Программа курса». #}
+      {% set check %}<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endset %}
+      <article class="tariff-card tariff-card--dark tariff-card--online" data-tariff-card data-tariff-id="online" data-tariff-short="Онлайн" data-tariff-courses>
+        <div class="tariff-chips"><span class="tariff-chip">Онлайн</span><span class="tariff-chip">3&nbsp;тарифа</span></div>
+        <h3 class="tariff-title">Онлайн-курс</h3>
+        <div class="tariff-price">
+          <span class="tariff-price-value" data-tariff-price>от&nbsp;2&nbsp;499&nbsp;₽</span>
+        </div>
+        {# Данные курсов для окна «Программа курса»: цена, название, текст сообщения в Telegram.
+           Курс выбирается вкладками окна (секции шаблона ниже с тем же data-course). #}
+        <div hidden>
+          <span class="tariff-tiers" data-course-price="combi" data-course-title="Комби маникюр" data-course-cta="Добрый день! Хочу на онлайн-курс «Комби маникюр». Как получить доступ?">
+            <button type="button" class="tariff-tier" data-tier="Базовый" aria-pressed="false">
+              <span class="tariff-tier-head"><span class="tariff-tier-name">Базовый</span><span class="tariff-tier-price">2&nbsp;499&nbsp;₽</span></span>
+              <span class="tariff-tier-feats"><span>Доступ на&nbsp;60&nbsp;дней</span><span>Без обратной связи</span></span>
+            </button>
+            <button type="button" class="tariff-tier" data-tier="С обратной связью" aria-pressed="false">
+              <span class="tariff-tier-head"><span class="tariff-tier-name">С&nbsp;обратной связью</span><span class="tariff-tier-price">3&nbsp;499&nbsp;₽</span></span>
+              <span class="tariff-tier-feats"><span>Доступ на&nbsp;90&nbsp;дней</span><span>Обратная связь в&nbsp;чате</span></span>
+            </button>
+            <button type="button" class="tariff-tier tariff-tier--premium" data-tier="Премиум" aria-pressed="false">
+              <span class="tariff-tier-head"><span class="tariff-tier-name">Премиум</span><span class="tariff-tier-price">5&nbsp;999&nbsp;₽</span></span>
+              <span class="tariff-tier-feats"><span>Доступ на&nbsp;6&nbsp;месяцев</span><span>Обратная связь в&nbsp;чате</span><span>2&nbsp;онлайн-консультации</span></span>
+            </button>
+          </span>
+          <span class="is-soon" data-course-price="gel" data-course-title="Гель" data-course-cta="Добрый день! Напишите, пожалуйста, когда откроется продажа онлайн-курса «Гель».">Скоро в&nbsp;продаже</span>
+        </div>
+        <ul class="tariff-points">
+            <li>{{ check }}<span>Видео-уроки</span></li>
+            <li>{{ check }}<span>Доступ от&nbsp;60&nbsp;дней до&nbsp;6&nbsp;месяцев</span></li>
         </ul>
-      </div>
+        <div class="tariff-actions">
+          <button type="button" class="tariff-btn tariff-btn--main" data-tariff-open data-tariff-badge="Онлайн" data-tariff-duration="3&nbsp;тарифа" data-tariff-title="Онлайн-курс" data-tariff-cta-text="Добрый день! Хочу на онлайн-курс «Комби маникюр». Как получить доступ?">Программа курса</button>
+          <a class="tariff-link" href="{{ telegram_url }}?text={{ 'Добрый день! Хочу на онлайн-курс «Комби маникюр». Как получить доступ?'|urlencode }}" target="_blank" rel="noopener noreferrer">Записаться в&nbsp;<span translate="no">Telegram</span></a>
+        </div>
+        <template data-tariff-detail>
+          <section class="tariff-program-day" data-course="combi" data-tab="Комби маникюр">
+            <div class="tariff-day-head">
+              <span class="tariff-day-num">К</span>
+              <div>
+                <h4>От постановки руки — до&nbsp;среза одной колбаской</h4>
+                <p class="tariff-day-meta">5&nbsp;уроков · 3&nbsp;тарифа на&nbsp;выбор</p>
+              </div>
+            </div>
+            <p class="tariff-day-lead">Что вы получите на курсе</p>
+            <ul>
+              <li><strong>Снятие покрытия за 10&nbsp;минут</strong> — по чёткой схеме, без спешки и потери качества</li>
+              <li><strong>Никаких пропилов</strong> — научитесь работать так, чтобы пластина оставалась целой</li>
+              <li><strong>Правильные обороты и фрезы</strong> — перестанете перегревать ноготь и пугать клиентку</li>
+              <li><strong>Уверенная постановка руки</strong> — фреза слушается вас, а не наоборот</li>
+              <li><strong>Безопасная работа с фрезой «пламя»</strong> — без порезов в синусах</li>
+              <li><strong>Поверхностный опил быстро и осознанно</strong> — поймёте, зачем он нужен и как не тратить на него полчаса</li>
+              <li><strong>Апельсиновая палочка в деле</strong> — карман раскрывается, корень ногтя в безопасности</li>
+              <li><strong>Идеальный срез ножницами</strong> — одной колбаской, без заусенцев, с пониманием глубины и постановки руки</li>
+              <li><strong>Работа с тонкой кутикулой</strong> — срез получается даже там, где раньше «не бралось»</li>
+            </ul>
+            <p class="tariff-day-lead">Для кого курс</p>
+            <ul>
+              <li>Для мастеров маникюра, которые хотят делать снятие быстро и безопасно</li>
+              <li>Для тех, кто боится травмировать клиента фрезой или ножницами</li>
+              <li>Для мастеров, у которых снятие занимает полчаса и это бесит</li>
+              <li>Для тех, кто хочет разобраться с апельсиновой палочкой и срезом раз и навсегда</li>
+            </ul>
+          </section>
+          <section class="tariff-program-day" data-course="gel" data-tab="Гель">
+            <div class="tariff-day-head">
+              <span class="tariff-day-num">Г</span>
+              <div>
+                <h4>Гель</h4>
+                <p class="tariff-day-meta">Скоро в&nbsp;продаже</p>
+              </div>
+            </div>
+            <p class="tariff-day-lead">Курс готовится. Напишите в&nbsp;<span translate="no">Telegram</span> — сообщим, когда откроется продажа.</p>
+          </section>
+        </template>
+      </article>
     </div>
 
     <aside class="installment-calc" id="installment-calc" data-reveal aria-labelledby="installment-calc-title">
@@ -446,13 +511,22 @@
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
 
-        <aside class="tdialog-summary">
-          <div class="tdialog-switch" role="group" aria-label="Тариф" data-tdialog-switch></div>
-          <div class="tdialog-chips" data-tdialog-chips></div>
-          <h3 class="tdialog-title" id="tdialog-title" data-tdialog-title></h3>
-          <p class="tdialog-price"><span data-tdialog-price></span> <a class="tdialog-monthly" href="#installment-calc" data-tdialog-monthly></a></p>
-          <ul class="tdialog-points" data-tdialog-points></ul>
-        </aside>
+        {# на телефоне шапка с тарифами и программа прокручиваются вместе, кнопки — прилипают к низу;
+           на широком экране обёртка не влияет на сетку (display: contents) #}
+        <div class="tdialog-scroll">
+          <aside class="tdialog-summary">
+            <div class="tdialog-switch" role="group" aria-label="Тариф" data-tdialog-switch></div>
+            <div class="tdialog-chips" data-tdialog-chips></div>
+            <h3 class="tdialog-title" id="tdialog-title" data-tdialog-title></h3>
+            <p class="tdialog-price"><span data-tdialog-price></span> <a class="tdialog-monthly" href="#installment-calc" data-tdialog-monthly></a></p>
+            <ul class="tdialog-points" data-tdialog-points></ul>
+          </aside>
+
+          <section class="tdialog-program" aria-label="Программа курса">
+            <div class="tdialog-tabs" role="tablist" aria-label="Программа по дням" data-tdialog-tabs></div>
+            <div class="tdialog-panels" data-tdialog-panels></div>
+          </section>
+        </div>
 
         <div class="tdialog-actions">
           <a class="tariff-btn tariff-btn--main tdialog-cta" data-tariff-dialog-cta href="#" target="_blank" rel="noopener noreferrer">Записаться в&nbsp;<span translate="no">Telegram</span></a>
@@ -461,11 +535,6 @@
             {% if show_callback %}<button type="button" class="tariff-link" data-callback-pop-open aria-haspopup="dialog" aria-controls="tariff-callback-pop">Оставить контакты</button>{% endif %}
           </div>
         </div>
-
-        <section class="tdialog-program" aria-label="Программа курса">
-          <div class="tdialog-tabs" role="tablist" aria-label="Программа по дням" data-tdialog-tabs></div>
-          <div class="tdialog-panels" data-tdialog-panels></div>
-        </section>
 
         {% if show_callback %}
         <div

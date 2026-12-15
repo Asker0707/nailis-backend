@@ -190,6 +190,8 @@
     });
 
     document.querySelectorAll("[data-tariff-price]").forEach((node) => {
+      // у онлайн-курса цена меняется при выборе курса — счётчик затёр бы выбор
+      if (node.closest("[data-tariff-courses]")) return;
       const raw = node.textContent || "";
       const target = Number(raw.replace(/\D/g, ""));
       if (!target) return;

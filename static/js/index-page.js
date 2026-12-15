@@ -483,6 +483,17 @@
     }
   };
 
+  // --- онлайн-курс: курс выбирается вкладками окна; данные курса — в [data-course-price] карточки
+  const setCourse = (tariffCard, key) => {
+    const course = tariffCard.querySelector(`[data-course-price="${key}"]`);
+    if (!(course instanceof HTMLElement)) return;
+    tariffCard.dataset.course = key;
+    const message = course.dataset.courseCta
+      || `Добрый день! Хочу на онлайн-курс «${course.dataset.courseTitle || ""}». Как получить доступ?`;
+    const openBtn = tariffCard.querySelector("[data-tariff-open]");
+    if (openBtn instanceof HTMLElement) openBtn.dataset.tariffCtaText = message;
+  };
+
   const setCallbackPopOpen = (openState) => {
     if (!(callbackPop instanceof HTMLElement)) return;
     callbackPop.hidden = !openState;
@@ -505,6 +516,14 @@
     });
     panels.forEach((panel, i) => { panel.hidden = i !== index; });
     panelsEl?.scrollTo?.({ top: 0 });
+    // у онлайн-курса вкладки — это курсы: выбор вкладки меняет курс в карточке и в сводке
+    if (current?.card.hasAttribute("data-tariff-courses")) {
+      const key = panels[index]?.querySelector("[data-course]")?.dataset.course;
+      if (key) {
+        setCourse(current.card, key);
+        updateSummary(current);
+      }
+    }
   };
 
   const buildProgram = (tariff) => {
@@ -535,7 +554,8 @@
       panel.appendChild(day.cloneNode(true));
       panelsEl.appendChild(panel);
     });
-    selectTab(0);
+    const chosen = days.findIndex((day) => day.dataset.course && day.dataset.course === tariff.card.dataset.course);
+    selectTab(Math.max(chosen, 0));
   };
 
   tabsEl?.addEventListener("keydown", (event) => {
@@ -573,10 +593,51 @@
   }
 
   // --- заполнение сводки
+  // цена и кнопка записи — отдельно: у онлайн-курса они меняются вместе с выбранным курсом
+  const updateSummary = (tariff) => {
+    const { btn, card: tariffCard } = tariff;
+    const courseTitle = (btn.dataset.tariffTitle || "").trim();
+    // у онлайн-курса — цена выбранного курса (может быть несколько вариантов)
+    const cardPrice = (tariffCard.dataset.course && tariffCard.querySelector(`[data-course-price="${tariffCard.dataset.course}"]`))
+      || tariffCard.querySelector("[data-tariff-price]");
+    if (priceEl) {
+      priceEl.replaceChildren(...(cardPrice ? Array.from(cardPrice.cloneNode(true).childNodes) : []));
+      ["is-soon", "tariff-tiers"].forEach((name) => {
+        priceEl.classList.toggle(name, Boolean(cardPrice?.classList.contains(name)));
+      });
+    }
+    // тарифы онлайн-курса сами перечисляют доступ и обратную связь — общие пункты не дублируем
+    if (pointsEl) pointsEl.hidden = Boolean(cardPrice?.classList.contains("tariff-tiers"));
+    if (monthlyEl) monthlyEl.textContent = tariffCard.querySelector(".tariff-monthly")?.textContent || "";
+    if (ctaEl instanceof HTMLAnchorElement) {
+      const href = tariffCard.querySelector(".tariff-link")?.getAttribute("href") || ctaEl.href;
+      const message = (btn.dataset.tariffCtaText || "").trim()
+        || (courseTitle ? `Добрый день! Хочу записаться на курс «${courseTitle}»` : "Добрый день! Хочу записаться на курс");
+      ctaEl.href = withTelegramPrefill(href, message);
+    }
+  };
+
+  // выбор тарифа онлайн-курса в окне: попадает в сообщение для Telegram
+  priceEl?.addEventListener("click", (event) => {
+    const tier = event.target instanceof Element ? event.target.closest(".tariff-tier") : null;
+    if (!(tier instanceof HTMLElement) || !current) return;
+    priceEl.querySelectorAll(".tariff-tier").forEach((item) => {
+      item.setAttribute("aria-pressed", item === tier ? "true" : "false");
+    });
+    const course = current.card.querySelector(`[data-course-price="${current.card.dataset.course || ""}"]`);
+    const title = course instanceof HTMLElement ? course.dataset.courseTitle || "" : "";
+    if (ctaEl instanceof HTMLAnchorElement) {
+      ctaEl.href = withTelegramPrefill(ctaEl.href,
+        `Добрый день! Хочу на онлайн-курс «${title}», тариф «${tier.dataset.tier || ""}». Как получить доступ?`);
+    }
+  });
+
   const fill = (tariff) => {
     current = tariff;
     const { btn, card: tariffCard } = tariff;
     const courseTitle = (btn.dataset.tariffTitle || "").trim();
+    // онлайн-курс каждый раз открывается на первом курсе
+    if (tariffCard.hasAttribute("data-tariff-courses")) delete tariffCard.dataset.course;
 
     if (chipsEl) {
       chipsEl.replaceChildren(
@@ -591,20 +652,13 @@
       );
     }
     if (titleEl) titleEl.textContent = courseTitle;
-    if (priceEl) priceEl.textContent = tariffCard.querySelector("[data-tariff-price]")?.textContent || "";
-    if (monthlyEl) monthlyEl.textContent = tariffCard.querySelector(".tariff-monthly")?.textContent || "";
+    updateSummary(tariff);
     if (pointsEl) {
       pointsEl.replaceChildren(
         ...Array.from(tariffCard.querySelectorAll(".tariff-points > li")).map((li) => li.cloneNode(true)),
       );
     }
     if (courseInput instanceof HTMLInputElement) courseInput.value = courseTitle;
-    if (ctaEl instanceof HTMLAnchorElement) {
-      const href = tariffCard.querySelector(".tariff-link")?.getAttribute("href") || ctaEl.href;
-      const message = (btn.dataset.tariffCtaText || "").trim()
-        || (courseTitle ? `Добрый день! Хочу записаться на курс «${courseTitle}»` : "Добрый день! Хочу записаться на курс");
-      ctaEl.href = withTelegramPrefill(href, message);
-    }
     switchEl?.querySelectorAll("button").forEach((item) => {
       item.setAttribute("aria-pressed", item.dataset.tariff === tariff.id ? "true" : "false");
     });
