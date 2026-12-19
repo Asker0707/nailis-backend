@@ -25,7 +25,6 @@ from core.templating import CsrfTemplates
 from db import models
 from db.database import get_db
 from services.lesson_service import invalidate_lesson_cache
-from tasks.video_task import process_video_task
 
 from routers.admin.file_utils import (
     BASE_DIR,
@@ -42,12 +41,13 @@ templates = CsrfTemplates(directory="templates/")
 
 VIDEO_DIR = os.path.join(BASE_DIR, "static", "videos")
 
-ALLOWED_VIDEO_EXTENSIONS = {".mp4", ".mov", ".webm", ".mkv", ".m4v"}
+# Видео сохраняется как есть (без перекодирования), поэтому принимаем только то,
+# что браузеры играют сами: MP4 (лучше H.264) и WEBM. MOV/MKV не воспроизводятся.
+ALLOWED_VIDEO_EXTENSIONS = {".mp4", ".m4v", ".webm"}
 ALLOWED_VIDEO_CONTENT_TYPES = {
     "video/mp4",
-    "video/quicktime",
+    "video/x-m4v",
     "video/webm",
-    "video/x-matroska",
     "application/octet-stream",
     "",
 }
@@ -73,7 +73,7 @@ async def _validate_video_upload(upload: UploadFile) -> str:
     if ext not in ALLOWED_VIDEO_EXTENSIONS:
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST,
-            detail="Допустимы видео: MP4, MOV, WEBM, MKV",
+            detail="Загрузите видео в формате MP4 или WEBM",
         )
     content_type = (upload.content_type or "").lower()
     if content_type and content_type not in ALLOWED_VIDEO_CONTENT_TYPES:
@@ -85,23 +85,19 @@ async def _validate_video_upload(upload: UploadFile) -> str:
 
 
 async def _store_lesson_video(lesson: models.Lesson, video_file: UploadFile, db: AsyncSession) -> None:
+    """Сохраняет видео урока как есть — без фоновой обработки, урок с видео доступен сразу."""
     await _validate_video_upload(video_file)
     await create_dir(VIDEO_DIR)
     filename = make_unique_filename(video_file.filename or "video.mp4")
     fs_path = os.path.join(VIDEO_DIR, filename)
     await save_upload_file_streaming(video_file, fs_path, max_bytes=_max_video_bytes())
-    base_name, _ = os.path.splitext(filename)
 
+    # один файл — один источник; плеер берёт любое доступное качество
+    lesson.video_path_1080 = f"static/videos/{filename}"
     lesson.video_path_720 = None
-    lesson.video_path_1080 = None
     lesson.thumbnail_path = None
     db.add(lesson)
     await db.commit()
-
-    process_video_task.apply_async(
-        args=[str(lesson.id), fs_path, base_name],
-        queue="videos",
-    )
 
 
 @router.get("/courses/{course_id}/lessons", response_class=HTMLResponse)
@@ -204,6 +200,10 @@ async def create_lesson(
     course = (await db.execute(q)).scalars().first()
     if not course:
         raise HTTPException(404, "Курс не найден")
+
+    # файл проверяем до создания урока, иначе при неподходящем видео остаётся пустой урок
+    if video_file and video_file.filename:
+        await _validate_video_upload(video_file)
 
     # новый урок — в конец курса
     last_position = await db.scalar(

@@ -46,14 +46,19 @@
       </div>
 
       <div>
-        <label class="form-label" for="video_file">Видео (mp4, webm, ogg)</label>
+        <label class="form-label" for="video_file">Видео (MP4 или WEBM)</label>
         <input
           type="file"
           name="video_file"
           id="video_file"
-          accept="video/*"
+          accept="video/mp4,video/webm,.mp4,.m4v,.webm"
           class="form-control"
         >
+        <div class="form-text">
+          Видео сохраняется как есть и сразу доступно ученицам. Чтобы оно открывалось в любом браузере
+          и быстро грузилось с телефона, загружайте MP4 с кодеком H.264, сжатый (примерно до 500 МБ на урок).
+          Видео в HEVC (H.265) часть браузеров не воспроизводит.
+        </div>
         {% set current_video = (lesson.video_path_1080 or lesson.video_path_720) if lesson else None %}
         {% if current_video %}
         {% set preview_quality = '1080p' if lesson.video_path_1080 else '720p' %}

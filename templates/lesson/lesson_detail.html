@@ -114,7 +114,7 @@
             <div class="video-toolbar">
               <div class="video-toolbar-row">
                 <span class="video-toolbar-hint">«Картинка в картинке» — в плеере</span>
-                {% if lesson.video_sources %}
+                {% if lesson.video_sources|length > 1 %}
                 <select id="videoQualitySelect" class="quality-select" aria-label="Выбор качества видео">
                   {% for quality, url in lesson.video_sources.items() %}
                     <option value="{{ url }}" {% if url==lesson.video_url %}selected{% endif %}>{{ quality }}</option>

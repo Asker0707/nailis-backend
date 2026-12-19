@@ -8,7 +8,7 @@ celery = Celery(
     "nailis_hub",
     broker=settings.CELERY_BROKER_URL,
     backend=settings.CELERY_RESULT_BACKEND,
-    include=["tasks.email_task", "tasks.video_task"],
+    include=["tasks.email_task"],
 )
 
 celery.conf.update(
@@ -16,11 +16,9 @@ celery.conf.update(
     task_queues=(
         Queue("default"),
         Queue("emails"),
-        Queue("videos"),
     ),
     task_routes={
         "tasks.email_task.send_email_task": {"queue": "emails"},
-        "tasks.video_task.process_video_task": {"queue": "videos"},
     },
     task_serializer="json",
     accept_content=["json"],
