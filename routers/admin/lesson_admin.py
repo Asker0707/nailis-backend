@@ -4,6 +4,7 @@
 - Допустимый формат → Celery transcode в 720/1080 + thumbnail
 """
 
+import asyncio
 import os
 import logging
 from uuid import UUID, uuid4
@@ -19,6 +20,7 @@ from sqlalchemy.future import select
 from sqlalchemy import delete, func
 from sqlalchemy.orm import selectinload
 
+from auth.cookies import create_flash_error_redirect
 from auth.dependencies import require_admin
 from core.config import settings
 from core.templating import CsrfTemplates
@@ -71,33 +73,60 @@ async def _validate_video_upload(upload: UploadFile) -> str:
     _, ext = os.path.splitext(filename)
     ext = ext.lower()
     if ext not in ALLOWED_VIDEO_EXTENSIONS:
-        raise HTTPException(
-            status.HTTP_400_BAD_REQUEST,
-            detail="Загрузите видео в формате MP4 или WEBM",
-        )
+        raise VideoRejected("Загрузите видео в формате MP4 или WEBM.")
     content_type = (upload.content_type or "").lower()
     if content_type and content_type not in ALLOWED_VIDEO_CONTENT_TYPES:
-        raise HTTPException(
-            status.HTTP_400_BAD_REQUEST,
-            detail="Недопустимый тип видеофайла",
-        )
+        raise VideoRejected("Недопустимый тип видеофайла. Загрузите MP4 или WEBM.")
     return ext
 
 
-async def _store_lesson_video(lesson: models.Lesson, video_file: UploadFile, db: AsyncSession) -> None:
-    """Сохраняет видео урока как есть — без фоновой обработки, урок с видео доступен сразу."""
+# Кодеки, которые браузеры декодируют сами. HEVC (H.265) — нет: в Chrome/Firefox на многих
+# устройствах будет чёрный экран со звуком.
+PLAYABLE_VIDEO_CODECS = {"h264", "vp8", "vp9", "av1"}
+
+
+class VideoRejected(Exception):
+    """Видео нельзя опубликовать как есть; текст — для администратора."""
+
+
+async def _probe_video_codec(fs_path: str) -> str | None:
+    """Кодек первой видеодорожки (ffprobe, доли секунды). None — ffprobe недоступен."""
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            "ffprobe", "-v", "error", "-select_streams", "v:0",
+            "-show_entries", "stream=codec_name", "-of", "csv=p=0", fs_path,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+        )
+    except FileNotFoundError:
+        logger.warning("ffprobe не найден — кодек видео не проверен: %s", fs_path)
+        return None
+    out, _ = await asyncio.wait_for(proc.communicate(), timeout=60)
+    return out.decode().strip().lower()
+
+
+async def _save_lesson_video(video_file: UploadFile) -> str:
+    """Сохраняет видео как есть (без перекодирования) и проверяет, что браузеры его воспроизведут.
+
+    Возвращает путь вида static/videos/<файл>. При неподходящем файле удаляет его и бросает VideoRejected.
+    """
     await _validate_video_upload(video_file)
     await create_dir(VIDEO_DIR)
     filename = make_unique_filename(video_file.filename or "video.mp4")
     fs_path = os.path.join(VIDEO_DIR, filename)
     await save_upload_file_streaming(video_file, fs_path, max_bytes=_max_video_bytes())
 
-    # один файл — один источник; плеер берёт любое доступное качество
-    lesson.video_path_1080 = f"static/videos/{filename}"
-    lesson.video_path_720 = None
-    lesson.thumbnail_path = None
-    db.add(lesson)
-    await db.commit()
+    codec = await _probe_video_codec(fs_path)
+    if codec is not None and codec not in PLAYABLE_VIDEO_CODECS:
+        await delete_file_async(f"static/videos/{filename}")
+        if codec == "":
+            raise VideoRejected("В файле не найдено видео. Загрузите MP4-ролик.")
+        if codec in {"hevc", "h265"}:
+            raise VideoRejected(
+                "Видео в формате HEVC (H.265): во многих браузерах оно показывает чёрный экран. "
+                "Сохраните ролик в H.264 и загрузите снова."
+            )
+        raise VideoRejected(f"Кодек видео «{codec}» браузеры не воспроизводят. Сохраните ролик в H.264 (MP4).")
+    return f"static/videos/{filename}"
 
 
 @router.get("/courses/{course_id}/lessons", response_class=HTMLResponse)
@@ -201,9 +230,13 @@ async def create_lesson(
     if not course:
         raise HTTPException(404, "Курс не найден")
 
-    # файл проверяем до создания урока, иначе при неподходящем видео остаётся пустой урок
+    # видео сохраняем и проверяем до создания урока: при неподходящем файле урок не создаётся
+    video_path = None
     if video_file and video_file.filename:
-        await _validate_video_upload(video_file)
+        try:
+            video_path = await _save_lesson_video(video_file)
+        except VideoRejected as exc:
+            return create_flash_error_redirect(f"/admin/courses/{course_id}/lessons/new", str(exc))
 
     # новый урок — в конец курса
     last_position = await db.scalar(
@@ -214,13 +247,11 @@ async def create_lesson(
         title=title,
         text_content=text_content,
         position=(last_position or 0) + 1,
+        video_path_1080=video_path,
     )
     db.add(lesson)
     await db.commit()
     await db.refresh(lesson)
-
-    if video_file and video_file.filename:
-        await _store_lesson_video(lesson, video_file, db)
 
     await invalidate_lesson_cache(lesson.id)
     return RedirectResponse(
@@ -246,15 +277,22 @@ async def update_lesson(
     if not lesson:
         raise HTTPException(404, "Урок не найден")
 
-    lesson.title = title
-    lesson.text_content = text_content
-
     if video_file and video_file.filename:
+        # новое видео сначала сохраняем и проверяем — старое удаляем, только если новое подошло
+        try:
+            new_video_path = await _save_lesson_video(video_file)
+        except VideoRejected as exc:
+            return create_flash_error_redirect(f"/admin/lessons/{lesson_id}/edit", str(exc))
         for attr in ("video_path_720", "video_path_1080", "thumbnail_path"):
             val = getattr(lesson, attr, None)
-            if val:
+            if val and val != new_video_path:
                 await delete_file_async(val)
-        await _store_lesson_video(lesson, video_file, db)
+        lesson.video_path_1080 = new_video_path
+        lesson.video_path_720 = None
+        lesson.thumbnail_path = None
+
+    lesson.title = title
+    lesson.text_content = text_content
 
     db.add(lesson)
     await db.commit()
