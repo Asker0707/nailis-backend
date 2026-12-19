@@ -158,3 +158,49 @@ async function saveDashboardNoteEdit(btn) {
     btn.disabled = false;
   }
 }
+
+// Смена пароля в кабинете
+(() => {
+  const form = document.getElementById('passwordForm');
+  if (!form) return;
+  const statusEl = document.getElementById('passwordStatus');
+  const submitBtn = form.querySelector('button[type="submit"]');
+
+  const setStatus = (text, isError = false) => {
+    if (!statusEl) return;
+    statusEl.textContent = text;
+    statusEl.classList.toggle('is-error', isError);
+  };
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    if (data.get('new_password') !== data.get('confirm_password')) {
+      setStatus('Пароли не совпадают', true);
+      return;
+    }
+    setStatus('Сохраняем…');
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      const response = await fetch('/api/account/password', {
+        method: 'PUT',
+        body: data,
+        credentials: 'same-origin',
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const detail = Array.isArray(payload.detail)
+          ? payload.detail.map((item) => item.msg || item).join(', ')
+          : (payload.detail || 'Не удалось сменить пароль');
+        throw new Error(detail);
+      }
+      form.reset();
+      setStatus(payload.detail || 'Пароль обновлён');
+      toast('success', payload.detail || 'Пароль обновлён');
+    } catch (error) {
+      setStatus(error.message || 'Не удалось сменить пароль', true);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+})();

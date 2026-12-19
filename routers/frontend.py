@@ -2,7 +2,7 @@
 Модуль маршрутов веб-интерфейса FastAPI.
 
 Отвечает за рендер HTML-страниц:
-- кабинет и профиль
+- личный кабинет
 - список курсов
 - детальную страницу курса
 - страницу урока
@@ -207,66 +207,6 @@ async def dashboard_page(
         "best_assessment_total": best_assessment_total,
     }
 
-    achievement_defs = [
-        {
-            "id": "first_note",
-            "title": "Первая заметка",
-            "desc": "Сохранили конспект по уроку",
-            "icon": "bi-journal-text",
-            "unlocked": notes_count >= 1,
-        },
-        {
-            "id": "note_taker",
-            "title": "Конспектист",
-            "desc": "5 и более заметок",
-            "icon": "bi-journals",
-            "unlocked": notes_count >= 5,
-        },
-        {
-            "id": "first_lesson",
-            "title": "Первый урок",
-            "desc": "Завершили первый урок",
-            "icon": "bi-play-circle",
-            "unlocked": lessons_completed >= 1,
-        },
-        {
-            "id": "on_track",
-            "title": "В темпе",
-            "desc": "3 завершённых урока",
-            "icon": "bi-lightning-charge",
-            "unlocked": lessons_completed >= 3,
-        },
-        {
-            "id": "halfway",
-            "title": "Середина пути",
-            "desc": "Прогресс курса от 50%",
-            "icon": "bi-flag",
-            "unlocked": progress_percent >= 50,
-        },
-        {
-            "id": "almost_done",
-            "title": "Почти финиш",
-            "desc": "Прогресс курса от 80%",
-            "icon": "bi-trophy",
-            "unlocked": progress_percent >= 80,
-        },
-        {
-            "id": "test_passed",
-            "title": "Тест сдан",
-            "desc": "Успешно прошли проверку",
-            "icon": "bi-patch-check",
-            "unlocked": assessments_passed >= 1,
-        },
-        {
-            "id": "homework_sent",
-            "title": "Домашка сдана",
-            "desc": "Отправили работу на проверку",
-            "icon": "bi-upload",
-            "unlocked": int(homework_count or 0) >= 1,
-        },
-    ]
-    achievements_unlocked = sum(1 for item in achievement_defs if item["unlocked"])
-
     course_rows = (
         await db.execute(select(models.Course).order_by(models.Course.title.asc()))
     ).scalars().all()
@@ -325,8 +265,6 @@ async def dashboard_page(
             "notes_count": notes_count,
             "current_lesson": current_lesson,
             "metrics": metrics,
-            "achievements": achievement_defs,
-            "achievements_unlocked": achievements_unlocked,
             "my_courses": my_courses,
         },
     )
@@ -470,16 +408,6 @@ async def course_page(
             "latest_attempt": latest_attempt,
             "latest_submission": latest_submission,
         },
-    )
-
-
-@router.get("/user/profile", response_class=HTMLResponse)
-async def profile_page(
-    request: Request,
-    current_user: models.User = Depends(get_current_user),
-):
-    return templates.TemplateResponse(
-        "profile.html", {"request": request, "user": current_user}
     )
 
 

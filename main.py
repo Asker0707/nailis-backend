@@ -10,7 +10,7 @@
 - Подключенные роутеры:
   * frontend - фронтенд маршруты
   * notes - работа с заметками
-  * user_profile - профили пользователей
+  * account - смена пароля из личного кабинета
   * lessons - управление уроками
   * course_admin - админка курсов
   * lesson_admin - админка уроков
@@ -34,7 +34,7 @@ from core.dev_reload import watched_assets_version
 from core.static_files import GatedStaticFiles
 from core.templating import CsrfTemplates
 from logging_config import setup_logging
-from routers import assessment, frontend, leads, lessons, notes, user_profile
+from routers import account, assessment, frontend, leads, lessons, notes
 from routers import media as media_router
 from routers.admin import course_admin, lesson_admin, students_admin
 from services.course_access import INSTAGRAM_URL, TELEGRAM_BUY_URL
@@ -214,7 +214,7 @@ async def dev_reload_version():
 
 app.include_router(frontend.router)
 app.include_router(notes.router)
-app.include_router(user_profile.router)
+app.include_router(account.router)
 app.include_router(lessons.router)
 app.include_router(assessment.router)
 app.include_router(leads.router)

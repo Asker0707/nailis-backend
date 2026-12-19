@@ -307,7 +307,7 @@ async def login_page(request: Request):
 
 @router.get("/forgot-password", response_class=HTMLResponse)
 async def forgot_password_page(request: Request):
-    """Страница помощи при забытом пароле (Telegram + ссылка в профиль)."""
+    """Страница помощи при забытом пароле (Telegram + ссылка на смену пароля в кабинете)."""
     from urllib.parse import quote
 
     from services.course_access import TELEGRAM_BUY_URL

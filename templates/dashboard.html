@@ -25,7 +25,7 @@
 
       <div class="dashboard-actions">
         <a href="/courses" class="dashboard-btn primary">Все курсы</a>
-        <a href="/user/profile" class="dashboard-btn secondary">Профиль</a>
+        <a href="#password" class="dashboard-btn secondary">Сменить пароль</a>
       </div>
     </div>
 
@@ -33,7 +33,6 @@
         <span><strong>{{ metrics.progress_percent }}%</strong> прогресс</span>
         <span><strong>{{ metrics.lessons_completed }}/{{ metrics.lessons_total }}</strong> уроков</span>
         <span><strong>{{ notes_count }}</strong> заметок</span>
-        <span><strong>{{ achievements_unlocked }}/{{ achievements|length }}</strong> достижений</span>
       </div>
   </header>
 
@@ -116,31 +115,6 @@
     {% endif %}
   </section>
 
-  <section class="surface-card reveal-up" style="--delay: 70ms;" data-dash-block="achievements">
-    <div class="section-head section-head--row">
-      <div>
-        <span class="section-chip">Достижения</span>
-        <h2>Ваш прогресс</h2>
-      </div>
-      <p class="achievements-summary">Открыто {{ achievements_unlocked }} из {{ achievements|length }}</p>
-    </div>
-
-    <div class="achievements-grid surface-stagger">
-      {% for item in achievements %}
-      <article class="achievement-card{% if item.unlocked %} is-unlocked{% else %} is-locked{% endif %}">
-        <div class="achievement-icon" aria-hidden="true">
-          <i class="bi {{ item.icon }}"></i>
-        </div>
-        <div class="achievement-body">
-          <h3 class="achievement-title">{{ item.title }}</h3>
-          <p class="achievement-desc">{{ item.desc }}</p>
-        </div>
-        <span class="achievement-status">{% if item.unlocked %}получено{% else %}ещё впереди{% endif %}</span>
-      </article>
-      {% endfor %}
-    </div>
-  </section>
-
   <section class="surface-card reveal-up" style="--delay: 100ms;" data-dash-block="notes">
     <div class="section-head">
       <div>
@@ -208,9 +182,37 @@
     </div>
     {% endif %}
   </section>
+
+  <section class="surface-card reveal-up" id="password" style="--delay: 120ms;" data-dash-block="password">
+    <div class="section-head">
+      <div>
+        <span class="section-chip">Аккаунт</span>
+        <h2>Смена пароля</h2>
+      </div>
+    </div>
+    <p class="password-lead">Вы входите по email <strong>{{ user.email }}</strong>.</p>
+    <form class="password-form" id="passwordForm" novalidate>
+      <label class="password-field">
+        <span>Текущий пароль</span>
+        <input type="password" name="current_password" autocomplete="current-password" required>
+      </label>
+      <label class="password-field">
+        <span>Новый пароль <small>— не короче 8 символов</small></span>
+        <input type="password" name="new_password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <label class="password-field">
+        <span>Повторите новый пароль</span>
+        <input type="password" name="confirm_password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <div class="password-actions">
+        <button type="submit" class="dashboard-btn primary">Сменить пароль</button>
+        <p class="password-status" id="passwordStatus" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </section>
 </div>
 {% endblock %}
 
 {% block extra_js %}
-  <script src="/static/js/dashboard.js?v=3" defer></script>
+  <script src="/static/js/dashboard.js?v=4" defer></script>
 {% endblock %}

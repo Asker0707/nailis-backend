@@ -68,7 +68,6 @@
             <li class="nav-item"><a class="nav-link {% if request.url.path == '/' %}is-active{% endif %}" href="/">Главная</a></li>
             {% if user %}
             <li class="nav-item"><a class="nav-link {% if request.url.path.startswith('/user/dashboard') %}is-active{% endif %}" href="/user/dashboard">Кабинет</a></li>
-            <li class="nav-item"><a class="nav-link {% if request.url.path.startswith('/user/profile') %}is-active{% endif %}" href="/user/profile">Профиль</a></li>
             {% endif %}
             <li class="nav-item"><a class="nav-link {% if request.url.path.startswith('/courses') or request.url.path.startswith('/lessons') %}is-active{% endif %}" href="/courses">Курсы</a></li>
             {% if user and user.is_admin %}
