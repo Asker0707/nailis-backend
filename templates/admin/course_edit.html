@@ -32,7 +32,11 @@
           placeholder="Например, 15000"
           value="{{ course.price if course.price is not none else '' }}"
         >
-        <div class="form-text">Для платных курсов. У бесплатных можно оставить пустым.</div>
+        <div class="form-text">Пусто — цена на сайте не показывается (например, курс ещё не в продаже).</div>
+        <div class="form-check mt-2">
+          <input class="form-check-input" type="checkbox" name="price_from" value="1" id="coursePriceFrom" {% if course.price_from %}checked{% endif %}>
+          <label class="form-check-label" for="coursePriceFrom">Цена «от» — у курса несколько тарифов, указана самая низкая</label>
+        </div>
       </div>
       <div>
         <label class="form-label" for="courseCover">Обложка курса</label>

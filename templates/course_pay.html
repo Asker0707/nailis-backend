@@ -11,11 +11,11 @@
     <p class="pay-kicker">Доступ к курсу</p>
     <h1 class="pay-title">{{ course.title }}</h1>
 
-    {% if course.price is not none %}
+    {% if course|course_price %}
     <div class="pay-price-block">
       <span class="pay-price-label">Стоимость</span>
-      <strong class="pay-price-value">{{ course.price|rub }}</strong>
-      <span class="pay-price-note">разовый доступ к материалам курса</span>
+      <strong class="pay-price-value">{{ course|course_price }}</strong>
+      <span class="pay-price-note">{% if course.price_from %}тариф выберете при оплате{% else %}разовый доступ к материалам курса{% endif %}</span>
     </div>
     {% endif %}
 
@@ -32,7 +32,7 @@
         rel="noopener"
       >
         <i class="bi bi-telegram" aria-hidden="true"></i>
-        {% if course.price is not none %}Оплатить {{ course.price|rub }}{% else %}Написать в Telegram / Купить{% endif %}
+        {% if course|course_price and not course.price_from %}Оплатить {{ course|course_price }}{% else %}Написать в Telegram{% endif %}
       </a>
       <a class="pay-btn secondary" href="/courses/{{ course.id }}">К списку уроков</a>
       <a class="pay-btn ghost" href="/courses">Все курсы</a>

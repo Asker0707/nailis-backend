@@ -48,7 +48,7 @@
     <div class="hero-actions">
       {% if not has_access %}
       <a href="{{ payment_url }}" class="hero-btn primary">
-        {% if course.price is not none %}Купить за {{ course.price|rub }}{% else %}Купить / открыть доступ{% endif %}
+        {% if course|course_price %}Купить · {{ course|course_price }}{% else %}Купить / открыть доступ{% endif %}
       </a>
       <a href="{{ telegram_buy_url }}" class="hero-btn secondary" target="_blank" rel="noopener">Написать в Telegram</a>
       {% elif lessons %}
@@ -71,10 +71,10 @@
     <div class="lock-banner-copy">
       <strong>Курс пока закрыт</strong>
       <p>Можно посмотреть список уроков ниже. Видео, тексты, тест и домашка откроются после оплаты.</p>
-      {% if course.price is not none %}
+      {% if course|course_price %}
       <div class="course-lock-price">
         <span>Стоимость</span>
-        <strong>{{ course.price|rub }}</strong>
+        <strong>{{ course|course_price }}</strong>
       </div>
       {% endif %}
     </div>

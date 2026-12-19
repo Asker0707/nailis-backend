@@ -33,8 +33,8 @@
             <span class="badge text-bg-success">Бесплатный</span>
             {% else %}
             <span class="badge text-bg-secondary">Платный</span>
-            {% if course.price is not none %}
-            <span class="badge text-bg-dark">{{ course.price|rub }}</span>
+            {% if course|course_price %}
+            <span class="badge text-bg-dark">{{ course|course_price }}</span>
             {% endif %}
             {% endif %}
           </p>

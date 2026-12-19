@@ -144,6 +144,7 @@ async def create_course_form(
     title: str = Form(...),
     description: str = Form(""),
     price: str = Form(""),
+    price_from: str | None = Form(None),
     is_free: str | None = Form(None),
     cover: UploadFile | None = File(default=None),
     db: AsyncSession = Depends(get_db),
@@ -155,6 +156,7 @@ async def create_course_form(
         description=(description or "").strip() or None,
         is_free=free,
         price=None if free else _parse_price(price),
+        price_from=(not free) and price_from in {"1", "on", "true", "True"},
     )
     db.add(course)
     await db.flush()
@@ -198,6 +200,7 @@ async def update_course(
     title: str = Form(...),
     description: str = Form(""),
     price: str = Form(""),
+    price_from: str | None = Form(None),
     is_free: str | None = Form(None),
     remove_cover: str | None = Form(None),
     cover: UploadFile | None = File(default=None),
@@ -217,6 +220,7 @@ async def update_course(
     course.description = (description or "").strip() or None
     course.is_free = free
     course.price = None if free else _parse_price(price)
+    course.price_from = (not free) and course.price is not None and price_from in {"1", "on", "true", "True"}
 
     if remove_cover in {"1", "on", "true", "True"} and course.cover_path:
         await delete_file_async(course.cover_path)

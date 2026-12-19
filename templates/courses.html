@@ -44,18 +44,18 @@
               По оплате
             {% endif %}
           </span>
-          {% if not unlocked and course.price is not none %}
-          <span class="course-price-tag">{{ course.price|rub }}</span>
+          {% if not unlocked and course|course_price %}
+          <span class="course-price-tag">{{ course|course_price }}</span>
           {% endif %}
         </div>
         <h2 class="course-title">
           <a href="/courses/{{ course.id }}">{{ course.title }}</a>
         </h2>
         <p class="course-desc">{{ (course.description or 'Описание курса скоро появится.')|truncate(160, True, '...') }}</p>
-        {% if not unlocked and course.price is not none %}
+        {% if not unlocked and course|course_price %}
         <div class="course-price-panel">
           <span class="course-price-label">Стоимость доступа</span>
-          <strong class="course-price-value">{{ course.price|rub }}</strong>
+          <strong class="course-price-value">{{ course|course_price }}</strong>
         </div>
         {% endif %}
         {% if unlocked %}

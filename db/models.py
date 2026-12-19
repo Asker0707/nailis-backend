@@ -19,6 +19,7 @@ from typing import Any, Optional
 
 from sqlalchemy import Boolean, Column, DateTime, Enum, ForeignKey, String, Text, UniqueConstraint, Index, Integer
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.sql import expression
 try:
     from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 except ImportError:  # SQLAlchemy < 2.0
@@ -87,6 +88,10 @@ class Course(Base):
     description: Mapped[Optional[str]] = mapped_column(Text)
     is_free: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
     price: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    # Цена «от»: у курса несколько тарифов, price — самый дешёвый (на сайте «от 2 500 ₽»)
+    price_from: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=expression.false(), nullable=False
+    )
     cover_path: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)

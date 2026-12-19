@@ -32,6 +32,16 @@ def format_course_cover(value) -> str:
     return f"/{normalized}" if normalized else DEFAULT_COURSE_COVER
 
 
+def format_course_price(course) -> str:
+    """Цена курса для показа: «от 2 500 ₽», «2 500 ₽» или пусто, если цена не указана."""
+    if course is None or getattr(course, "is_free", False):
+        return ""
+    price = format_price_rub(getattr(course, "price", None))
+    if not price:
+        return ""
+    return f"от\u00a0{price}" if getattr(course, "price_from", False) else price
+
+
 class CsrfTemplates(Jinja2Templates):
     """Добавляет csrf_token в context для шаблонов вида (name, {request: ...})."""
 
@@ -41,6 +51,7 @@ class CsrfTemplates(Jinja2Templates):
         self.env.auto_reload = True
         self.env.cache = None
         self.env.filters["rub"] = format_price_rub
+        self.env.filters["course_price"] = format_course_price
         self.env.filters["course_cover"] = format_course_cover
 
     def TemplateResponse(self, name: str, context: dict, **kwargs):  # noqa: N802
