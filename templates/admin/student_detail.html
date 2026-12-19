@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Доступы: {{ student.full_name or student.email }} | Nailis.hub{% endblock %}
+{% block title %}Доступы: {{ student.email }} | Nailis.hub{% endblock %}
 
 {% block content %}
 <div class="nh-page admin-page">
   <header class="nh-surface admin-hero reveal-up">
     <span class="nh-kicker">Админка</span>
-    <h1>{{ student.full_name or 'Ученик' }}</h1>
-    <p>{{ student.email }}{% if student.telegram %} · Telegram @{{ student.telegram }}{% endif %} · управление доступом к курсам</p>
+    <h1>{{ student.email }}</h1>
+    <p>Логин для входа · управление доступом к курсам</p>
   </header>
 
   <section class="nh-surface admin-panel reveal-up" style="--delay: 20ms;">

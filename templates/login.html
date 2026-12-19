@@ -11,7 +11,7 @@
       <div class="auth-card-head">
         <div class="auth-card-kicker">Nailis.hub Access</div>
         <h2 class="auth-card-title">Вход в аккаунт</h2>
-        <p class="auth-card-subtitle">Используйте email, с которым уже зарегистрированы на платформе, чтобы сразу вернуться к урокам и кабинету.</p>
+        <p class="auth-card-subtitle">Введите логин и пароль, которые вам выдали, чтобы открыть уроки и кабинет.</p>
       </div>
 
       {% if flash_error %}
@@ -22,15 +22,17 @@
 
       <form action="/auth/login" method="post" class="auth-form">
         <label class="auth-field">
-          <span class="auth-label">Email</span>
+          <span class="auth-label">Логин</span>
           <span class="auth-input-wrap">
-            <i class="bi bi-envelope auth-input-icon" aria-hidden="true"></i>
+            <i class="bi bi-person auth-input-icon" aria-hidden="true"></i>
             <input
-              type="email"
+              type="text"
               name="username"
               class="auth-input"
-              placeholder="example@mail.ru"
-              autocomplete="email"
+              placeholder="user01"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
               required
             >
           </span>
@@ -53,7 +55,7 @@
               <i class="bi bi-eye"></i>
             </button>
           </span>
-          <span class="auth-hint">Если не получается войти, проверьте раскладку клавиатуры и email.</span>
+          <span class="auth-hint">Если не получается войти, проверьте раскладку клавиатуры и логин.</span>
         </label>
 
         <button type="submit" class="auth-submit">

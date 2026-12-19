@@ -5,6 +5,7 @@
 """
 
 import logging
+import re
 import secrets
 from datetime import datetime, timezone
 from uuid import UUID
@@ -30,6 +31,22 @@ templates = CsrfTemplates(directory="templates")
 # без похожих символов (0/O, 1/l/I), чтобы пароль легко переписать с экрана
 _PASSWORD_ALPHABET = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 _PASSWORD_LENGTH = 12
+
+
+# Логин ученицы: латиница, цифры, точка, дефис, подчёркивание (и @ — если захочется почту).
+# Временно хранится в колонке users.email: учениц пока не привязываем к людям (без имени и почты).
+_LOGIN_RE = re.compile(r"^[a-z0-9._@-]{3,64}$")
+
+
+async def _suggest_login(db: AsyncSession) -> str:
+    """Следующий свободный логин вида user01, user02 …"""
+    taken = set(
+        (await db.execute(select(models.User.email).where(models.User.email.like("user%")))).scalars().all()
+    )
+    number = 1
+    while f"user{number:02d}" in taken:
+        number += 1
+    return f"user{number:02d}"
 
 
 def generate_password() -> str:
@@ -133,7 +150,7 @@ async def student_new_page(
             "request": request,
             "user": current_user,
             "courses": await _paid_courses(db),
-            "form": {},
+            "form": {"login": await _suggest_login(db)},
             "error": None,
         },
     )
@@ -142,18 +159,14 @@ async def student_new_page(
 @router.post("/new", response_class=HTMLResponse)
 async def student_create(
     request: Request,
-    full_name: str = Form(""),
-    email: str = Form(""),
-    telegram: str = Form(""),
+    login: str = Form(""),
     course_id: str = Form(""),
     consent: str | None = Form(None),
     db: AsyncSession = Depends(get_db),
     current_user: models.User = Depends(require_admin),
 ):
     form = {
-        "full_name": full_name.strip(),
-        "email": email.lower().strip(),
-        "telegram": telegram.strip().lstrip("@")[:64],
+        "login": login.lower().strip(),
         "course_id": course_id.strip(),
         "consent": consent == "1",
     }
@@ -171,17 +184,16 @@ async def student_create(
             status_code=status.HTTP_400_BAD_REQUEST,
         )
 
-    if not form["full_name"]:
-        return await form_error("Укажите имя ученицы.")
-    local, _, domain = form["email"].partition("@")
-    if not local or "." not in domain:
-        return await form_error("Проверьте email — на него ученица будет входить.")
+    if not _LOGIN_RE.match(form["login"]):
+        return await form_error(
+            "Логин — от 3 до 64 символов: латинские буквы, цифры, точка, дефис или подчёркивание. Например: user01."
+        )
     if not form["consent"]:
         return await form_error(
             "Отметьте, что ученица приняла оферту и согласилась на обработку персональных данных."
         )
-    if await db.scalar(select(exists().where(models.User.email == form["email"]))):
-        return await form_error("Аккаунт с таким email уже есть — найдите его в списке учеников.")
+    if await db.scalar(select(exists().where(models.User.email == form["login"]))):
+        return await form_error("Такой логин уже занят — выберите другой.")
 
     course = None
     if form["course_id"]:
@@ -194,9 +206,7 @@ async def student_create(
 
     password = generate_password()
     student = models.User(
-        email=form["email"],
-        full_name=" ".join(word.capitalize() for word in form["full_name"].split()),
-        telegram=form["telegram"] or None,
+        email=form["login"],
         hashed_password=get_password_hash(password),
         consent_confirmed_at=datetime.now(timezone.utc),
     )
@@ -215,7 +225,7 @@ async def student_create(
         await db.refresh(student)
     except SQLAlchemyError:
         await db.rollback()
-        logger.exception("Не удалось создать ученицу %s", form["email"])
+        logger.exception("Не удалось создать ученицу %s", form["login"])
         return await form_error("Не удалось создать аккаунт. Попробуйте ещё раз.")
 
     logger.info(

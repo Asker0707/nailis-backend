@@ -466,16 +466,8 @@
 
 .empty-notes {
   display: grid;
-  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
   gap: 1.1rem;
   align-items: center;
-}
-
-.empty-notes-image {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: 18px;
 }
 
 .empty-notes h3 {

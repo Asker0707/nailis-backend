@@ -10,7 +10,7 @@
   <header class="dashboard-hero reveal-up" data-dash-block="hero">
     <div class="dashboard-hero-main">
       <div class="dashboard-kicker">Личный кабинет</div>
-      <h1 class="dashboard-title">Привет, {{ user.full_name.split(' ')[0] }}</h1>
+      <h1 class="dashboard-title">Добро пожаловать</h1>
       <p class="dashboard-subtitle">Продолжайте урок и держите заметки под рукой.</p>
 
       {% if current_lesson %}
@@ -173,7 +173,6 @@
     </div>
     {% else %}
     <div class="surface-empty empty-notes" id="dashboardNoNotes">
-      <img src="/static/images/foto_2.jpg" alt="" class="empty-notes-image" />
       <div>
         <h3>Заметок пока нет</h3>
         <p>Откройте урок и сохраняйте важные шаги прямо во время просмотра — кабинет станет вашим конспектом.</p>
@@ -190,7 +189,7 @@
         <h2>Смена пароля</h2>
       </div>
     </div>
-    <p class="password-lead">Вы входите по email <strong>{{ user.email }}</strong>.</p>
+    <p class="password-lead">Вы входите по логину <strong>{{ user.email }}</strong>.</p>
     <form class="password-form" id="passwordForm" novalidate>
       <label class="password-field">
         <span>Текущий пароль</span>

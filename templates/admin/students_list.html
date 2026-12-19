@@ -6,7 +6,7 @@
   <header class="nh-surface admin-hero reveal-up">
     <span class="nh-kicker">Админка</span>
     <h1>Ученики</h1>
-    <p>Все ученики сразу в списке. Поиск фильтрует по имени или email. Аккаунты создаёте вы — регистрация на сайте закрыта.</p>
+    <p>Все ученики сразу в списке. Поиск фильтрует по логину. Аккаунты создаёте вы — регистрация на сайте закрыта.</p>
   </header>
 
   <section class="nh-surface admin-panel reveal-up" style="--delay: 40ms;" data-students-panel>
@@ -26,7 +26,7 @@
           type="search"
           class="form-control"
           value="{{ q or '' }}"
-          placeholder="Начните вводить имя или email"
+          placeholder="Начните вводить логин"
           autocomplete="off"
           data-students-search
         >
@@ -42,8 +42,7 @@
       <table class="table admin-table align-middle" data-students-table>
         <thead>
           <tr>
-            <th>Ученик</th>
-            <th>Email</th>
+            <th>Логин</th>
             <th>Создан</th>
             <th>Выданные курсы</th>
             <th></th>
@@ -53,10 +52,9 @@
           {% for student in students %}
           <tr
             data-student-row
-            data-search="{{ ((student.full_name or '') ~ ' ' ~ student.email)|lower }}"
+            data-search="{{ student.email|lower }}"
           >
-            <td><strong>{{ student.full_name or 'Без имени' }}</strong></td>
-            <td>{{ student.email }}</td>
+            <td><strong>{{ student.email }}</strong></td>
             <td>{{ student.created_at.strftime('%d.%m.%Y') if student.created_at else '—' }}</td>
             <td>{{ access_counts.get(student.id, 0) }}</td>
             <td>
