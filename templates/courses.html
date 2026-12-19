@@ -28,13 +28,9 @@
   {% if courses %}
   <div class="courses-grid" id="coursesGrid" aria-live="polite">
     {% for course in courses %}
-    {% set cover = course.cover_path|course_cover %}
     {% set unlocked = access_by_id.get(course.id, false) %}
-    {% set cover_right = 'наращиван' in (course.title or '')|lower %}
+    {# обложку в каталоге не показываем — только описание курса #}
     <article class="course-card in-view{% if not unlocked %} is-locked{% endif %}" data-course-card>
-      <a href="/courses/{{ course.id }}" class="course-cover{% if cover_right %} is-cover-right{% endif %}" tabindex="-1" aria-hidden="true">
-        <img src="{{ cover }}" alt="" loading="lazy" decoding="async" />
-      </a>
       <div class="course-body">
         <div class="course-card-topline">
           <span class="course-badge">
