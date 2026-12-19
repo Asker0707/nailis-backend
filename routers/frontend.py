@@ -314,7 +314,8 @@ async def course_pay_page(
     from urllib.parse import quote
     from core.templating import format_price_rub
 
-    price_text = format_price_rub(course.price)
+    # при нескольких тарифах («цена от») конкретную сумму не подставляем — тариф выбирают в переписке
+    price_text = "" if course.price_from else format_price_rub(course.price)
     buy_text = (
         f"Здравствуйте! Хочу купить курс «{course.title}»"
         + (f" за {price_text}" if price_text else "")
