@@ -364,6 +364,19 @@ main.container.main-content {
   color: var(--nh-ink);
 }
 
+/* страницы платформы на телефоне: ссылки подвала удобнее нажимать (главная не затронута) */
+@media (max-width: 767px) {
+  body.app-surface .footer-links {
+    row-gap: 0.15rem;
+  }
+
+  body.app-surface .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+  }
+}
+
 .footer-copy {
   width: 100%;
   font-size: 0.84rem;

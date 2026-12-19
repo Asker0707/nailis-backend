@@ -32,6 +32,7 @@
 .lesson-back {
   display: inline-flex;
   align-items: center;
+  min-height: 2.25rem; /* удобно попасть пальцем */
   gap: 0.45rem;
   color: var(--lesson-ink);
   text-decoration: none;
@@ -550,6 +551,8 @@
   .lesson-layout {
     display: flex;
     flex-direction: column;
+    /* карточки во всю ширину (в широкой сетке стоит align-items: start) */
+    align-items: stretch;
     gap: 0.9rem;
   }
 
@@ -578,6 +581,20 @@
   .lesson-outline,
   .note-list {
     max-height: none;
+  }
+}
+
+/* Плеер на узком экране: без ползунка громкости и «картинки в картинке» —
+   иначе полоса перемотки сжимается до нескольких пикселей (громкость — кнопками телефона) */
+@media (max-width: 600px) {
+  .video-frame .plyr__volume input[type="range"],
+  .video-frame .plyr__controls [data-plyr="pip"] {
+    display: none;
+  }
+
+  .video-frame .plyr__volume {
+    min-width: 0;
+    width: auto;
   }
 }
 

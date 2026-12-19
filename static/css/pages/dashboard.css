@@ -150,12 +150,14 @@
 .password-form {
   display: grid;
   gap: 0.85rem;
+  width: 100%;
   max-width: 460px;
 }
 
 .password-field {
   display: grid;
   gap: 0.35rem;
+  min-width: 0;
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -166,6 +168,9 @@
 }
 
 .password-field input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   border-radius: 14px;
   border: 1px solid rgba(123, 90, 80, 0.22);
   background: #fff;
