@@ -98,7 +98,10 @@ class Course(Base):
     )
 
     lessons: Mapped[list["Lesson"]] = relationship(
-        "Lesson", back_populates="course", cascade="all, delete-orphan"
+        "Lesson",
+        back_populates="course",
+        cascade="all, delete-orphan",
+        order_by="(Lesson.position, Lesson.title)",
     )
     access_grants: Mapped[list["UserCourseAccess"]] = relationship(
         "UserCourseAccess",
@@ -150,6 +153,8 @@ class Lesson(Base):
         UUID(as_uuid=True), ForeignKey("courses.id"), index=True
     )
     title: Mapped[str] = mapped_column(String, nullable=False)
+    # Порядок урока внутри курса (1, 2, 3 …); меняется стрелками в админке
+    position: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     video_path_720: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     video_path_1080: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     thumbnail_path: Mapped[Optional[str]] = mapped_column(String, nullable=True)

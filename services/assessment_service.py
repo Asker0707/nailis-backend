@@ -113,6 +113,6 @@ async def load_lesson_titles(course_id: UUID, db: AsyncSession) -> list[str]:
     result = await db.execute(
         select(models.Lesson.title)
         .where(models.Lesson.course_id == course_id)
-        .order_by(models.Lesson.title.asc())
+        .order_by(models.Lesson.position.asc(), models.Lesson.title.asc())
     )
     return [row[0] for row in result.all()]

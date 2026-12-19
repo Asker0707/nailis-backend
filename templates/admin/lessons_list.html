@@ -6,7 +6,7 @@
   <header class="nh-surface admin-hero reveal-up">
     <span class="nh-kicker">Админка · Уроки</span>
     <h1>{{ course.title }}</h1>
-    <p>Управляйте порядком материалов курса: добавляйте, редактируйте и удаляйте уроки.</p>
+    <p>Уроки идут ученице в этом порядке. Стрелками меняйте порядок, новый урок встаёт в конец.</p>
   </header>
 
   <section class="nh-surface admin-panel reveal-up" style="--delay: 60ms;">
@@ -20,6 +20,7 @@
       <table class="table admin-table align-middle table-hover">
         <thead>
           <tr>
+            <th style="width: 1%;">№</th>
             <th>Название</th>
             <th>Видео</th>
             <th>Действия</th>
@@ -27,7 +28,21 @@
         </thead>
         <tbody>
           {% for lesson in lessons %}
-          <tr>
+          <tr id="lesson-{{ lesson.id }}">
+            <td>
+              <div class="d-flex align-items-center gap-1 text-nowrap">
+                <span class="fw-semibold me-1">{{ loop.index }}</span>
+                {% for dir, icon, label, disabled in [("up", "bi-arrow-up", "Выше", loop.first), ("down", "bi-arrow-down", "Ниже", loop.last)] %}
+                <form action="/admin/lessons/{{ lesson.id }}/move" method="post" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token|default('', true) }}">
+                  <input type="hidden" name="direction" value="{{ dir }}">
+                  <button type="submit" class="btn btn-outline-secondary btn-sm" aria-label="{{ label }}: {{ lesson.title }}" title="{{ label }}" {% if disabled %}disabled{% endif %}>
+                    <i class="bi {{ icon }}" aria-hidden="true"></i>
+                  </button>
+                </form>
+                {% endfor %}
+              </div>
+            </td>
             <td><strong>{{ lesson.title }}</strong></td>
             <td>
               {% if lesson.video_path_1080 or lesson.video_path_720 %}

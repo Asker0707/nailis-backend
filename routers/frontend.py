@@ -65,7 +65,7 @@ async def _course_lessons_with_progress(
     lessons_result = await db.execute(
         select(models.Lesson)
         .filter(models.Lesson.course_id == course_id)
-        .order_by(models.Lesson.title.asc())
+        .order_by(models.Lesson.position.asc(), models.Lesson.title.asc())
     )
     lesson_objects = lessons_result.scalars().all()
 
@@ -157,7 +157,7 @@ async def dashboard_page(
     completed_lessons = {row[0] for row in completed_result.fetchall()}
     lessons_completed = len(completed_lessons)
 
-    lesson_stmt = select(models.Lesson).order_by(models.Lesson.title.asc())
+    lesson_stmt = select(models.Lesson).order_by(models.Lesson.position.asc(), models.Lesson.title.asc())
     lesson_result = await db.execute(lesson_stmt)
     all_lessons = lesson_result.scalars().all()
     lessons_total = len(all_lessons)
@@ -511,7 +511,7 @@ async def lesson_page(
     course_lessons_result = await db.execute(
         select(models.Lesson)
         .filter(models.Lesson.course_id == course_id)
-        .order_by(models.Lesson.title.asc())
+        .order_by(models.Lesson.position.asc(), models.Lesson.title.asc())
     )
     course_lessons = course_lessons_result.scalars().all()
     next_lesson = None

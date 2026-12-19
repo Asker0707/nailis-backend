@@ -16,7 +16,7 @@ from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import delete
+from sqlalchemy import delete, func
 from sqlalchemy.orm import selectinload
 
 from auth.dependencies import require_admin
@@ -205,10 +205,15 @@ async def create_lesson(
     if not course:
         raise HTTPException(404, "Курс не найден")
 
+    # новый урок — в конец курса
+    last_position = await db.scalar(
+        select(func.max(models.Lesson.position)).where(models.Lesson.course_id == course.id)
+    )
     lesson = models.Lesson(
         course_id=course.id,
         title=title,
         text_content=text_content,
+        position=(last_position or 0) + 1,
     )
     db.add(lesson)
     await db.commit()
@@ -257,6 +262,44 @@ async def update_lesson(
 
     return RedirectResponse(
         f"/admin/courses/{lesson.course_id}/lessons",
+        status_code=status.HTTP_303_SEE_OTHER,
+    )
+
+
+# ================================
+# ПОРЯДОК
+# ================================
+@router.post("/lessons/{lesson_id}/move")
+async def move_lesson(
+    lesson_id: UUID = Path(...),
+    direction: str = Form(...),
+    db: AsyncSession = Depends(get_db),
+    current_user: models.User = Depends(require_admin),
+):
+    """Сдвигает урок на одну позицию вверх или вниз; уроки курса перенумеровываются 1..n."""
+    lesson = await db.get(models.Lesson, lesson_id)
+    if not lesson:
+        raise HTTPException(404, "Урок не найден")
+
+    siblings = list(
+        (
+            await db.execute(
+                select(models.Lesson)
+                .where(models.Lesson.course_id == lesson.course_id)
+                .order_by(models.Lesson.position.asc(), models.Lesson.title.asc())
+            )
+        ).scalars().all()
+    )
+    index = next(i for i, item in enumerate(siblings) if item.id == lesson.id)
+    target = index - 1 if direction == "up" else index + 1
+    if 0 <= target < len(siblings):
+        siblings[index], siblings[target] = siblings[target], siblings[index]
+    for number, item in enumerate(siblings, start=1):
+        item.position = number
+    await db.commit()
+
+    return RedirectResponse(
+        f"/admin/courses/{lesson.course_id}/lessons#lesson-{lesson.id}",
         status_code=status.HTTP_303_SEE_OTHER,
     )
 
