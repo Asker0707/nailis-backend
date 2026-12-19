@@ -58,6 +58,8 @@
 
   <div class="lesson-layout">
     <div class="lesson-main">
+      {# конспект показываем, только если он заполнен #}
+      {% if (lesson.text_content or '')|trim and lesson_text_html %}
       <section class="lesson-materials surface-card reveal-up" style="--delay: 40ms;">
         <div class="section-head">
           <div>
@@ -66,13 +68,10 @@
           </div>
         </div>
         <div class="lesson-content">
-          {% if lesson_text_html %}
-            {{ lesson_text_html | safe }}
-          {% else %}
-            <p class="muted">Описание к уроку пока не добавлено.</p>
-          {% endif %}
+          {{ lesson_text_html | safe }}
         </div>
       </section>
+      {% endif %}
 
       <section class="lesson-player-card reveal-up" style="--delay: 90ms;">
         <div class="lesson-player-head">
