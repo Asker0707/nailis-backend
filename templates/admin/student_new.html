@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Новая ученица | Nailis.hub{% endblock %}
+
+{% block content %}
+<div class="nh-page admin-page">
+  <header class="nh-surface admin-hero reveal-up">
+    <span class="nh-kicker">Админка</span>
+    <h1>Новая ученица</h1>
+    <p>Создайте аккаунт — пароль сайт придумает сам и покажет один раз, чтобы вы отправили его ученице.</p>
+  </header>
+
+  <section class="nh-surface admin-panel reveal-up" style="--delay: 40ms;">
+    <div class="admin-toolbar mb-3">
+      <h2>Данные</h2>
+      <a href="/admin/students" class="nh-btn secondary">← К списку</a>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-danger" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form action="/admin/students/new" method="post" class="admin-form" style="max-width: 560px;" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token|default('', true) }}">
+
+      <div class="mb-3">
+        <label class="form-label" for="studentName">Имя и фамилия</label>
+        <input id="studentName" type="text" name="full_name" class="form-control" required maxlength="120"
+               autocomplete="off" value="{{ form.full_name or '' }}" placeholder="Например: Мария Иванова">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="studentEmail">Email — логин для входа</label>
+        <input id="studentEmail" type="email" name="email" class="form-control" required maxlength="254"
+               autocomplete="off" spellcheck="false" value="{{ form.email or '' }}" placeholder="maria@mail.ru">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="studentTelegram">Telegram <span class="text-muted fw-normal">(необязательно)</span></label>
+        <input id="studentTelegram" type="text" name="telegram" class="form-control" maxlength="64"
+               autocomplete="off" spellcheck="false" value="{{ form.telegram or '' }}" placeholder="username без @">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="studentCourse">Открыть доступ к курсу</label>
+        <select id="studentCourse" name="course_id" class="form-select">
+          <option value="">Пока без курса</option>
+          {% for course in courses %}
+          <option value="{{ course.id }}" {% if form.course_id == course.id|string %}selected{% endif %}>{{ course.title }}</option>
+          {% endfor %}
+        </select>
+        <p class="form-text mb-0">Доступ можно выдать и позже — на странице ученицы.</p>
+      </div>
+
+      <div class="form-check mb-4">
+        <input id="studentConsent" class="form-check-input" type="checkbox" name="consent" value="1" required {% if form.consent %}checked{% endif %}>
+        <label class="form-check-label" for="studentConsent">
+          Ученица приняла <a href="/offer" target="_blank" rel="noopener">оферту</a> и согласилась на
+          <a href="/privacy" target="_blank" rel="noopener">обработку персональных данных</a>
+        </label>
+      </div>
+
+      <button type="submit" class="nh-btn primary">Создать аккаунт</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

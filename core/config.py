@@ -77,6 +77,8 @@ class Settings(BaseSettings):
     LEADS_NOTIFY_EMAIL: str = "asker_original@mail.ru"
     BASE_DIR: str = os.getcwd()
     ENV: str = "development"
+    # Открытая регистрация (/auth/register). Выключена: аккаунты учениц создаёт администратор в админке.
+    REGISTRATION_ENABLED: bool = False
     class Config:
         """Конфигурация для загрузки настроек.
 

@@ -6,8 +6,30 @@
   <header class="nh-surface admin-hero reveal-up">
     <span class="nh-kicker">Админка</span>
     <h1>{{ student.full_name or 'Ученик' }}</h1>
-    <p>{{ student.email }} · управление доступом к курсам</p>
+    <p>{{ student.email }}{% if student.telegram %} · Telegram @{{ student.telegram }}{% endif %} · управление доступом к курсам</p>
   </header>
+
+  <section class="nh-surface admin-panel reveal-up" style="--delay: 20ms;">
+    <div class="admin-toolbar mb-2">
+      <h2>Аккаунт</h2>
+    </div>
+    <p class="mb-2">
+      Согласие с офертой и обработкой ПДн:
+      {% if student.consent_confirmed_at %}подтверждено {{ student.consent_confirmed_at.strftime('%d.%m.%Y') }}{% else %}<span class="text-muted">не зафиксировано на сайте</span>{% endif %}
+    </p>
+    <form
+      action="/admin/students/{{ student.id }}/password"
+      method="post"
+      class="d-inline"
+      data-confirm-title="Задать новый пароль?"
+      data-confirm-message="Старый пароль перестанет подходить. Новый будет показан один раз — его нужно отправить ученице."
+      data-confirm-ok="Задать новый пароль"
+      data-confirm-cancel="Отмена"
+    >
+      <input type="hidden" name="csrf_token" value="{{ csrf_token|default('', true) }}">
+      <button type="submit" class="nh-btn secondary">Новый пароль</button>
+    </form>
+  </section>
 
   <section class="nh-surface admin-panel reveal-up" style="--delay: 40ms;">
     <div class="admin-toolbar mb-3">

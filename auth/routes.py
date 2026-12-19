@@ -17,6 +17,7 @@
 """
 
 import logging
+from datetime import datetime, timezone
 from urllib.parse import unquote
 
 from fastapi import APIRouter, Depends, Form, Request, status
@@ -144,6 +145,8 @@ async def refresh_user_tokens(user: models.User, redirect_url: str = "/courses")
     return create_auth_response(user, redirect_url)
 
 
+REGISTRATION_CLOSED_MESSAGE = "Регистрация закрыта: аккаунт выдаёт преподаватель. Напишите в Telegram."
+
 
 @router.post("/register")
 async def register_form(
@@ -171,6 +174,10 @@ async def register_form(
         RedirectResponse: Редирект на страницу курсов при успешной регистрации,
                           или редирект на страницу регистрации с flash-сообщением об ошибке.
     """
+    if not settings.REGISTRATION_ENABLED:
+        logger.warning("Попытка регистрации при закрытой регистрации: %s", email.lower().strip())
+        return create_flash_error_redirect("/auth/login", REGISTRATION_CLOSED_MESSAGE)
+
     if privacy_consent != "1":
         return create_flash_error_redirect(
             "/auth/register",
@@ -204,7 +211,8 @@ async def register_form(
         email=normalized_email,
         full_name=" ".join(word.capitalize()
                            for word in full_name_clean.split()),
-        hashed_password=get_password_hash(password)
+        hashed_password=get_password_hash(password),
+        consent_confirmed_at=datetime.now(timezone.utc),
     )
 
     try:
@@ -247,6 +255,8 @@ async def register_page(request: Request):
     Returns:
         TemplateResponse: HTML страница регистрации.
     """
+    if not settings.REGISTRATION_ENABLED:
+        return create_flash_error_redirect("/auth/login", REGISTRATION_CLOSED_MESSAGE)
     return render_template_with_flash(request, "register.html")
 
 

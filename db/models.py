@@ -59,6 +59,11 @@ class User(Base):
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    # Когда подтверждено согласие с офертой и обработкой ПДн: галочкой при регистрации
+    # или администратором при создании аккаунта (согласие получено вне сайта). NULL — не зафиксировано.
+    consent_confirmed_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
     @validates("role")
     def _sync_is_admin_from_role(self, key: str, value: UserRole) -> UserRole:

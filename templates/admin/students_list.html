@@ -6,13 +6,14 @@
   <header class="nh-surface admin-hero reveal-up">
     <span class="nh-kicker">Админка</span>
     <h1>Ученики</h1>
-    <p>Все зарегистрированные ученики сразу в списке. Поиск фильтрует по имени или email.</p>
+    <p>Все ученики сразу в списке. Поиск фильтрует по имени или email. Аккаунты создаёте вы — регистрация на сайте закрыта.</p>
   </header>
 
   <section class="nh-surface admin-panel reveal-up" style="--delay: 40ms;" data-students-panel>
     <div class="admin-toolbar mb-3">
       <h2>Список <span class="text-muted fw-normal" data-students-count>({{ students|length }})</span></h2>
       <div class="d-flex gap-2 flex-wrap">
+        <a href="/admin/students/new" class="nh-btn primary">Добавить ученицу</a>
         <a href="/admin/courses" class="nh-btn secondary">К курсам</a>
       </div>
     </div>
@@ -43,7 +44,7 @@
           <tr>
             <th>Ученик</th>
             <th>Email</th>
-            <th>Регистрация</th>
+            <th>Создан</th>
             <th>Выданные курсы</th>
             <th></th>
           </tr>
@@ -71,7 +72,7 @@
     </div>
     {% else %}
     <div class="admin-empty">
-      <p class="mb-0">Зарегистрированных учеников пока нет.</p>
+      <p class="mb-0">Учениц пока нет. <a href="/admin/students/new">Добавьте первую</a> — сайт создаст ей пароль.</p>
     </div>
     {% endif %}
   </section>
