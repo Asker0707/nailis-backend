@@ -250,10 +250,6 @@
   justify-content: space-between;
 }
 
-.video-toolbar-hint {
-  font-size: 0.82rem;
-  color: var(--lesson-muted);
-}
 
 .quality-select {
   min-height: 36px;
@@ -692,10 +688,6 @@
   .lesson-nav-btn {
     width: 36px;
     height: 36px;
-  }
-
-  .video-toolbar-hint {
-    font-size: 0.78rem;
   }
 
   .lesson-player-card,

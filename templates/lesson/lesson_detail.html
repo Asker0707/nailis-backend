@@ -110,18 +110,17 @@
               {% endif %}
             </div>
 
+            {% if lesson.video_sources|length > 1 %}
             <div class="video-toolbar">
               <div class="video-toolbar-row">
-                <span class="video-toolbar-hint">«Картинка в картинке» — в плеере</span>
-                {% if lesson.video_sources|length > 1 %}
                 <select id="videoQualitySelect" class="quality-select" aria-label="Выбор качества видео">
                   {% for quality, url in lesson.video_sources.items() %}
                     <option value="{{ url }}" {% if url==lesson.video_url %}selected{% endif %}>{{ quality }}</option>
                   {% endfor %}
                 </select>
-                {% endif %}
               </div>
             </div>
+            {% endif %}
           </div>
           {% else %}
           <div class="video-empty">Видео для этого урока пока не доступно</div>
