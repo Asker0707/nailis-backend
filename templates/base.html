@@ -83,8 +83,8 @@
               </form>
             </li>
             {% else %}
+            {# регистрация пока скрыта из интерфейса; /auth/register работает по прямой ссылке #}
             <li class="nav-item"><a class="nav-link {% if request.url.path.startswith('/auth/login') %}is-active{% endif %}" href="/auth/login">Войти</a></li>
-            <li class="nav-item"><a class="nav-link {% if request.url.path.startswith('/auth/register') %}is-active{% endif %}" href="/auth/register">Регистрация</a></li>
             {% endif %}
           </ul>
         </div>

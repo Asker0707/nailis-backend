@@ -61,14 +61,13 @@
         </button>
 
         <div class="auth-links">
-          <a href="/auth/register" class="auth-link">Нет аккаунта? Зарегистрироваться</a>
           <a href="/auth/forgot-password" class="auth-link-muted">Забыли пароль?</a>
         </div>
       </form>
 
       <div class="auth-footer">
-        После входа откроются кабинет, профиль, уроки и сохранённые заметки. Нужен новый аккаунт?
-        <a href="/auth/register">Создать его можно здесь</a>.
+        После входа откроются кабинет, профиль, уроки и сохранённые заметки. Нет аккаунта или не получается войти —
+        <a href="{{ telegram_url|default('https://t.me/Dyshekova_Olesia') }}" target="_blank" rel="noopener">напишите в&nbsp;<span translate="no">Telegram</span></a>.
       </div>
     </section>
 </div>

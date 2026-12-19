@@ -2189,6 +2189,21 @@ body.page-home .site-navbar {
   outline-offset: 3px;
 }
 
+/* с меню платформы (Главная / Курсы / Войти) кнопка записи — последней справа */
+@media (min-width: 992px) {
+  .navbar-shell .navbar-collapse {
+    order: 2;
+    flex-grow: 0;
+    margin-left: auto;
+  }
+
+  .navbar-shell .navbar-collapse ~ .navbar-cta,
+  .navbar-shell:has(.navbar-collapse) .navbar-cta {
+    order: 3;
+    margin-left: 0;
+  }
+}
+
 @media (max-width: 991px) {
   /* без меню (гость) правый отступ под бургер не нужен */
   .navbar-shell:not(:has(.navbar-toggler)) {
