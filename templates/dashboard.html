@@ -84,9 +84,6 @@
     <div class="my-courses-grid surface-stagger">
       {% for course in my_courses %}
       <article class="my-course-card">
-        <a href="/courses/{{ course.id }}" class="my-course-cover" tabindex="-1" aria-hidden="true">
-          <img src="{{ course.cover_path|course_cover }}" alt="" loading="lazy" decoding="async" />
-        </a>
         <div class="my-course-body">
           <div class="my-course-topline">
             <span class="my-course-badge">{% if course.is_free %}Бесплатный{% else %}Открыт{% endif %}</span>

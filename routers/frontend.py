@@ -247,7 +247,6 @@ async def dashboard_page(
             {
                 "id": course.id,
                 "title": course.title,
-                "cover_path": course.cover_path,
                 "is_free": course.is_free,
                 "lessons_total": total,
                 "lessons_completed": done,
